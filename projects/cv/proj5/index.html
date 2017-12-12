@@ -1,0 +1,407 @@
+<html>
+<head>
+<title>This file is converted from an HTML web page. For more information, please visit anjihaialex.com</title>
+<link href='http://fonts.googleapis.com/css?family=Nunito:300|Crimson+Text|Droid+Sans+Mono' rel='stylesheet' type='text/css'>
+<link rel="stylesheet" title="Default" href="styles/github.css">
+<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.3.2/jquery.min.js"></script>  
+
+<link rel="stylesheet" href="highlighting/styles/default.css">
+<script src="highlighting/highlight.pack.js"></script>
+
+<style type="text/css">
+body {
+	margin: 0px;
+	width: 100%;
+	font-family: 'Crimson Text', serif;
+	font-size: 20px;
+	background: #fcfcfc;
+}
+h1 {
+	font-family: 'Nunito', sans-serif;
+	font-weight: normal;
+	font-size: 28px;
+	margin: 0px 0px 0px 0px;
+
+}
+
+h2 {
+	font-family: 'Nunito', sans-serif;
+	font-weight: normal;
+	font-size: 32px;
+	margin: 15px 0px 35px 0px;
+	color: #333;	
+	word-spacing: 3px;
+}
+
+h3 {
+	font-family: 'Nunito', sans-serif;
+	font-weight: normal;
+	font-size: 26px;
+	margin: 10px 0px 10px 0px;
+	color: #333;
+	word-spacing: 2px;
+}
+h4 {
+	font-family: 'Nunito', sans-serif;
+	font-weight: normal;
+	font-size: 22px;
+	margin: 10px 0px 10px 0px;
+	color: #333;
+	word-spacing: 2px;
+}
+
+h5 {
+	font-family: 'Nunito', sans-serif;
+	font-weight: normal;
+	font-size: 18px;
+	margin: 10px 0px 10px 0px;
+	color: #111;
+	word-spacing: 2px;
+}
+
+p, li {
+	color: #444;
+}
+
+a {
+	color: #DE3737;
+}
+
+.container {
+	margin: 0px auto 0px auto;
+	width: 1000px;
+}
+
+#header {
+	background: #333;
+	width: 100%;
+}
+
+#headersub {
+	color: #ccc;
+	width: 960px;
+	margin: 0px auto 0px auto;
+	padding: 20px 0px 20px 0px;
+}
+
+.chart {
+	width: 480px;
+}
+.lol {
+	font-size: 16px;
+	color: #888;
+	font-style: italic;
+}
+.sep {
+	height: 1px;
+	width: 100%;
+	background: #999;
+	margin: 20px 0px 20px 0px;
+}
+.footer{
+	font-size: 16px;
+}
+.latex {
+	width: 100%;
+}
+
+.latex img {
+	display: block;
+	margin: 0px auto 0px auto;
+}
+
+pre {
+	font-family: 'Droid Sans Mono';
+	font-size: 14px;
+}
+
+table td {
+  text-align: center;
+  vertical-align: middle;
+}
+
+table td img {
+  text-align: center;
+  vertical-align: middle;
+}
+
+#contents a {
+}
+</style>
+<script type="text/javascript">
+    hljs.initHighlightingOnLoad();
+</script>
+</head>
+<body>
+<div id="header" >
+<div id="headersub">
+<h1>An Jihai</h1>
+</div>
+</div>
+<div class="container">
+
+<h2>Face Detection with a Sliding Window</h2>
+
+
+<p> In this project, I implemented a facial detection algorithm. The method I used is inspired by Viola-Jones 2001 and Dalal and Triggs 2005. In this report, I'll briefly discuss my method, parameters and corresponding results. This project first extracts positive and negative features from a set of pictures as the training set. Then, a classifier is trained by the linear Support Vector Machine(SVM). Finally, I used this classifier to predict labels of a given test set and record results.</p>
+
+<ol>
+<li>Positive Feature Extracting Phase</li>
+<li>Training Phase</li>
+<li>Testing(Predicting) Phase</li>
+<li>Selected Detection Results</li>
+</ol>
+
+<p>This report will mainly focus on the influence of the algorithm's different parameters.</p>
+
+<div style="clear:both">
+<h2>Feature Extracting Phase</h2>
+
+<p>In this phase, positive features and negative features are extracted independently by two different methods. </p>
+
+<h3>Positive features</h3>
+
+<p>To extract positive features, I used face samples from Caltech Web Faces project, which contains 6713 cropped 36 x 36 faces. In order to help the future training, I also mirrored every face, doubling the positive sample group. The resulting positive feature group is represented as an N x D matrix, where N is the number of samples and D is the dimension of each sample. In this project, the vlfeat.org's vl_hog() function is applied to obtain the HoG feature for each face. Each HoG feature is reshaped to 1 x D to fit the resulting N x D matrix.</p>
+
+<pre><code>% Extracting features from orginal pictures and mirrored pictures
+features_pos = zeros(N, D);
+
+% Adding positive training samples
+for i = 1 : num_images
+    hog_feature = vl_hog(img, hog_cell_size);
+    % Flatten the hog_feature as a row.
+    features_pos(2* i - 1, :) = reshape(hog_feature, D, 1, 1);
+end
+% Mirroring positive training samples
+for i = 1 : num_images
+    hog_feature = vl_hog(mirror(img), hog_cell_size);
+    % Flatten the hog_feature as a row.
+    features_pos(2 * i, :) = reshape(hog_feature, D, 1, 1);
+end
+</code></pre>
+
+<p>The mirroring could affect the learning result a lot. Below are learning results with and without mirroring.</p>
+
+<center><table border = 1>
+<tr>
+	<th>Mirroring</th>
+	<th>Learning Result</th>
+	<th>HoG Feature</th>
+</tr>
+<tr>
+	<td>Without</td>
+	<td><img src = "mirror/learning_result_without.png" width = "100%"/></td>
+	<td><img src = "mirror/hog_template_without.png" width = "100%"/></td>
+</tr>
+<tr>
+	<td>With</td>
+	<td><img src = "mirror/learning_result.png" width = "100%"/></td>
+	<td><img src = "mirror/hog_template.png" width = "100%"/></td>
+</tr>
+</table></center>
+
+<p>Two reasons may explain the enhancement. First, mirroring doubled the training dataset, resulting in a more exhaustive training. Second, mirroring made the training dataset symmetrical, and hence added more training in different orientations.</p>
+
+<h3>Negative features</h3>
+
+<p>To extract non-face features, I used selected non-face scene samples from Wu et al and SUN scene database. Since possible face sizes vary in different pictures, in order to get a better accuracy, I need to apply scaling to each non-face scene to get negative features with zooming(scaling). The resulting negative feature group is also represented as an N x D matrix, where N is the number of samples and D is the dimension of each sample. The vl_hog() function is used for negative samples as well, to obtain HoG features for each non-face scene.</p>
+
+<pre><code>% Extracing negative features from non-face scenes with scaline.
+% For each non-face picture sample, do following steps
+
+[row, col] = size(img);
+% If the picture is not big enough, use as many features as possible.
+max_features_num = floor(row / feature_params.template_size) * floor(col / feature_params.template_size);
+expect_features_num = feature_per_img / 2;
+features_to_be_picked = min(max_features_num, expect_features_num);
+% Loop when scaling is possible
+while row >= feature_params.template_size && col >= feature_params.template_size
+    if features_to_be_picked > 0
+        for j = 1 : features_to_be_picked
+            % Randomly choose a start frame.
+            x = ceil(rand() * (col - feature_params.template_size)) + 1;
+            y = ceil(rand() * (row - feature_params.template_size)) + 1;
+            curr_feature = vl_hog(img(y : y + feature_params.template_size - 1, x : x + feature_params.template_size - 1), feature_params.hog_cell_size);
+            % Add feature to the result set.
+            features_neg(feature_count, :) = reshape(curr_feature, D, 1, 1);
+            feature_count = feature_count + 1;
+  
+        % Preparing for the next loop.
+        img = imresize(img, zoom_scale);
+        [row, col] = size(img);
+        max_features_num = floor(row / feature_params.template_size) * floor(col / feature_params.template_size);
+        expect_features_num = features_to_be_picked * zoom_scale * zoom_scale;
+        features_to_be_picked = min(max_features_num, expect_features_num);
+</code></pre>
+
+<p>The scaling factor could affect the final accuracy. Below are final testing accuracies under different scaling factors, though I haven't discussed other phases.</p>
+
+<table border = 1>
+<tr>
+	<th>Scaling Factor</th>
+	<th>Learning Result</th>
+	<th>HoG Feature</th>
+	<th>Accuracy</th>
+	<th>False Positives</th>
+	
+</tr>
+<tr>
+	<td>0.5</td>
+	<td><img src = "scale/learning_result_1.png" width = "100%"/></td>
+	<td><img src = "scale/hog_template_1.png" width = "100%"/></td>
+	<td><img src = "scale/average_precision_1.png" width = "100%"/></td>
+	<td><img src = "scale/false_pos_1.png" width = "100%"/></td>
+</tr>
+<tr>
+	<td>0.7</td>
+	<td><img src = "scale/learning_result_2.png" width = "100%"/></td>
+	<td><img src = "scale/hog_template_2.png" width = "100%"/></td>
+	<td><img src = "scale/average_precision_2.png" width = "100%"/></td>
+	<td><img src = "scale/false_pos_2.png" width = "100%"/></td>
+</tr>
+<tr>
+	<td>0.9</td>
+	<td><img src = "scale/learning_result_3.png" width = "100%"/></td>
+	<td><img src = "scale/hog_template_3.png" width = "100%"/></td>
+	<td><img src = "scale/average_precision_3.png" width = "100%"/></td>
+	<td><img src = "scale/false_pos_3.png" width = "100%"/></td>
+</tr>
+</table>
+<p>(HoG step size = 6, SVM LAMBDA = 0.001, Detector Threshold = 0.7)</p>
+<p>As the result shows, we can get a better learning result if the scaling factor is closer to 1. Also, a high scaling factor will also produce a great final testing result.</p>
+
+<h2>Training Phase</h2>
+
+<p>In this phase, a linear SVM is used to train features we got from the previous phase. An important parameter for SVM is the LAMBDA value. Here, I run the program under three different LAMBDA values to see if it affects the final testing result.</p>
+
+<table border = 1>
+<tr>
+	<th>LAMBDA</th>
+	<th>Average Precision</th>
+	<th>False Positives</th>
+	
+</tr>
+<tr>
+	<td>0.01</td>
+	<td><img src = "lambda/average_precision_1.png" width = "100%"/></td>
+	<td><img src = "lambda/false_pos_1.png" width = "100%"/></td>
+</tr>
+<tr>
+	<td>0.0001</td>
+
+	<td><img src = "lambda/average_precision_2.png" width = "100%"/></td>
+	<td><img src = "lambda/false_pos_2.png" width = "100%"/></td>
+</tr>
+<tr>
+	<td>0.00001</td>
+	<td><img src = "lambda/average_precision_3.png" width = "100%"/></td>
+	<td><img src = "lambda/false_pos_3.png" width = "100%"/></td>
+</tr>
+</table>
+<p>(HoG step size = 6, Negative feature scaling factor = 0.9, Detector Threshold = 0.7)</p>
+<p>From the result, I learned that a lower LAMBDA value can produce a better final result. However, the influence will be much smaller when the LAMBDA value reaches some point. In this example, when I change the LAMBDA value from 10^-4 to 10^-6, even though the average precision increases, it is relatively stable.</p>
+
+<h2>Testing(Predicting) Phase</h2>
+
+<p>A sliding window approach is used to iterate all possible face boxes. A window will be recorded once its confidence is greater than a pre-set threshold value. The scaling is used here in order to adjust different face sizes. This scaling factor has the same value as the scaling factor used for training negative features.</p>
+
+<pre><code>% For every testing image, run following steps:
+
+% Loop when scaling is possible
+while(row > feature_params.template_size && col > feature_params.template_size)
+    hog = vl_hog(img, feature_params.hog_cell_size);
+    % Loop over hog features in current picture.
+    for y = 1 : (size(hog, 1) - hog_dimension)
+        for x = 1 : (size(hog, 2) - hog_dimension)
+            conf = reshape(hog(y : (y + hog_dimension - 1), x : (x + hog_dimension - 1), :), 1, D, 1) * w + b;
+            % Record if we are confident enough
+            if (conf > confidence_threshold)
+            	% Some methods calculating pixels % 
+                cur_confidences = [cur_confidences; conf];
+                cur_image_ids = [cur_image_ids; test_scenes(i).name];
+                cur_bboxes = [cur_bboxes; bbox];
+    % Scale the picture, prepare for the next loop.
+    img = imresize(img, scaling_factor);
+    % Use this value to adjust the pixel coordinates after scaling.
+    cur_scale = cur_scale / scaling_factor;
+    [row, col] = size(img);
+</code></pre>
+
+<p>I tested the effect of the confidence threshold by setting it three different values. The result is shown below.</p>
+
+<center><table border = 1>
+<tr>
+	<th>Threshold</th>
+	<th>Average Precision</th>
+	<th>False Positives</th>
+</tr>
+<tr>
+	<td>0.5</td>
+	<td><img src = "threshold/average_precision_1.png" width = "100%"/></td>
+	<td><img src = "threshold/false_pos_1.png" width = "100%"/></td>
+</tr>
+<tr>
+	<td>0.7</td>
+	<td><img src = "threshold/average_precision_2.png" width = "100%"/></td>
+	<td><img src = "threshold/false_pos_2.png" width = "100%"/></td>
+</tr>
+<tr>
+	<td>0.9</td>
+	<td><img src = "threshold/average_precision_3.png" width = "100%"/></td>
+	<td><img src = "threshold/false_pos_3.png" width = "100%"/></td>
+</tr>
+</table></center>
+<p>(HoG step size = 6, Negative feature scaling factor = 0.9, SVM LAMBDA = 0.001)</p>
+<p>Though the average precision changes a little, the overall result suggests the threshold doesn't affect much. This may due to the fact that a correct match's confidence will always higher than 0.5. The higher threshold could lower the number of false positives a little bit, but the change is not big either.</p>
+
+<p>I also tested whether or not the HoG cell size would affect the average precision.</p>
+<center><table border = 1>
+<tr>
+	<th>Cell Size</th>
+	<th>HoG Feature</th>
+	<th>Average Precision</th>
+	<th>False Positives</th>
+</tr>
+<tr>
+	<td>6</td>
+	<td><img src = "step/hog_template_1.png" width = "100%"/></td>
+	<td><img src = "step/average_precision_1.png" width = "100%"/></td>
+	<td><img src = "step/false_pos_1.png" width = "100%"/></td>
+</tr>
+<tr>
+	<td>4</td>
+	<td><img src = "step/hog_template_2.png" width = "100%"/></td>
+	<td><img src = "step/average_precision_2.png" width = "100%"/></td>
+	<td><img src = "step/false_pos_2.png" width = "100%"/></td>
+</tr>
+<tr>
+	<td>3</td>
+	<td><img src = "step/hog_template_3.png" width = "100%"/></td>
+	<td><img src = "step/average_precision_3.png" width = "100%"/></td>
+	<td><img src = "step/false_pos_3.png" width = "100%"/></td>
+</tr>
+</table></center>
+<p>(Threshold = 0.7, Negative feature scaling factor = 0.9, SVM LAMBDA = 0.001)</p>
+<p>As the result shows, the average precision is higher when the HoG cell size is smaller. This is probably because the smaller step size could create a better HoG feature(as the HoG feature column shown above).</p>	
+
+<h2>Selected Detection Results</h2>
+<p>Parameters are:</p>
+<p>Positive Feature Mirroring: Yes; Negative Feature Scaling Factor: 0.9; SVM LAMBDA: 0.0001; Confidence Threshold: 0.7; Step(Cell) Size: 3</p>
+<center>
+	<img src = "selected/detections_cfb.png" width = "80%"/>
+
+	<img src = "selected/detections_Ecuador.png" width = "80%" />
+
+	<img src = "selected/detections_Germany.png" width = "80%" />
+</center>
+<p>Parameters are:</p>
+<p>Positive Feature Mirroring: Yes; Negative Feature Scaling Factor: 0.9; SVM LAMBDA: 0.0001; Confidence Threshold: 0.7; Step(Cell) Size: 6</p>
+
+	<img src = "selected/2015_easy.png" width = "100%"/>
+	<img src = "selected/2013_easy.png" width = "100%"/>
+
+<div style="clear:both" >
+<p>This is the end of my project report. Feel free to contact me if you have any question.<br /><br />anjihai@gatech.edu<br /> An Jihai(jan61)<br />anjihaialex.com<br />20171115</p>
+</div>
+</body>
+</html>
