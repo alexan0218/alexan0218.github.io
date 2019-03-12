@@ -1,278 +1,286 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>
+    <title>Hello World</title>
 
-  <head>
-
+    <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
 
-    <title>Jihai 'Alex' An</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="css/bootstrap.min.css">
 
-    <!-- Bootstrap core CSS -->
-    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome CSS -->
+    <link rel="stylesheet" href="css/font-awesome.min.css">
 
-    <!-- Custom fonts for this template -->
-    <link href="vendor/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
-    <link href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" rel="stylesheet" type="text/css">
-    <link href='https://fonts.googleapis.com/css?family=Cabin:700' rel='stylesheet' type='text/css'>
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="site-branding">
+        <h1 class="site-title"><a href="index.html" rel="home"><img src="images/logo.png" alt="Logo"></a></h1>
+    </div><!-- .site-branding -->
 
-    <!-- Custom styles for this template -->
-    <link href="css/grayscale.min.css" rel="stylesheet">
+    <div class="hamburger-menu">
+        <div class="menu-icon">
+            <img src="images/menu-icon.png" alt="menu icon">
+        </div><!-- .menu-icon -->
 
-  </head>
+        <div class="menu-close-icon">
+            <img src="images/x.png" alt="menu close icon">
+        </div><!-- .menu-close-icon -->
+    </div><!-- .hamburger-menu -->
+</header><!-- .site-header -->
 
-  <body id="page-top">
+<nav class="site-navigation flex flex-column justify-content-between">
+    <div class="site-branding d-none d-lg-block ">
+        <h1 class="site-title"><a href="index.html" rel="home"><img src="images/logo2.png" alt="Logo"></a></h1>
+    </div><!-- .site-branding -->
 
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
-      <div class="container">
-        <a class="navbar-brand js-scroll-trigger" href="#page-top">Jihai An</a>
-        <button class="navbar-toggler navbar-toggler-right" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-          Menu
-          <i class="fa fa-bars"></i>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarResponsive">
-          <ul class="navbar-nav ml-auto">
-            <li class="nav-item">
-              <a class="nav-link js-scroll-trigger" href="#about">About</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link js-scroll-trigger" href="#experiences">Experiences</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link js-scroll-trigger" href="#projects">Projects</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link js-scroll-trigger" href="#contact">Contact</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
+    <ul class="main-menu flex flex-column justify-content-center">
+        <li class="current-menu-item"><a href="index.html">Home</a></li>
+        <li><a href="portfolio.html">Portfolio</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Contact</a></li>
+    </ul>
 
-    <!-- Intro Header -->
-    <header class="masthead">
-      <div class="intro-body">
-        <div class="container">
-          <div class="row">
-            <div class="col-lg-8 mx-auto">
-              <h1 class="brand-heading">JIHAI 'ALEX' AN</h1>
-              <p class="intro-text">Developer and Researcher at Georgia Tech</p>
-              <a href="#about" class="btn btn-circle js-scroll-trigger">
-                <i class="fa fa-angle-double-down animated"></i>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
+    <p><!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved | This template is made with <i class="fa fa-heart-o" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+</p>
 
-    <!-- About Section -->
-    <section id="about" class="content-section text-center">
-      <div class="container">
+
+    <div class="social-profiles">
+        <ul class="flex justify-content-start justify-content-lg-center align-items-center">
+            <li><a href="#"><i class="fa fa-facebook"></i></a></li>
+            <li><a href="#"><i class="fa fa-instagram"></i></a></li>
+            <li><a href="#"><i class="fa fa-twitter"></i></a></li>
+            <li><a href="#"><i class="fa fa-pinterest"></i></a></li>
+        </ul>
+    </div><!-- .social-profiles -->
+</nav><!-- .site-navigation -->
+
+<div class="nav-bar-sep d-lg-none"></div>
+
+<div class="outer-container home-page">
+    <div class="container-fluid">
         <div class="row">
-          <div class="col-lg-8 mx-auto">
-            <h2 class>About Jihai</h2>
-            <p>Jihai 'Alex' An is a senior computer science student at <a href="http://www.gatech.edu/">Georgia Institute of Technology</a> concentrating on Info-Internetworks and Artificial Intelligence. 
-            </p>
-            <p>Jihai's research interests lie in Artificial Intelligence, Computer Vision and Human-Computer Interaction. Throughout his undergraduate career, Jihai has tried to obtain a wide variety of experiences to build up both his social skills and academic abilities.
-            </p>
-            <p>Jihai has interned at <a href = "http://www.ankoninc.com.cn/assets/zhuye.html">ANKON Technologies</a>(Wuhan, China) and <a href = "https://global.rakuten.com/corp/about/">Rakuten</a>(Tokyo, Japan). He is now a research assistant in <a href = "http://ubicomp.cc.gatech.edu/">Georgia Tech Ubicomp Group</a>.  
-            </p>
-            <a href="files/resume_updated.pdf" class="btn btn-default btn-md">                
-              <span class="network-name">Resume</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/1.jpg" alt="">
+                    </figure>
 
-    <!-- Experience Section -->
-    <section id="experiences" class="download-section content-section text-center">
-      <div class="container">
-        <div class="row">
-          <div class="col-lg-12 text-center">
-            <h2 class="section-heading text-uppercase">Experiences</h2>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-lg-4 portfolio-item">
-            <div class="card h-100">
-              <a href="#"><img class="card-img-top" src="files/ankon.jpg" alt=""></a>
-              <div class="card-body">
-                <h4 class="card-title">
-                  <a href="http://www.ankoninc.com.cn/assets/zhuye.html">ANKON Technologies</a>
-                </h4>
-                <p class="card-text">[<i>Internship</i>] Software Development Engineer: Development Department</p>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 portfolio-item">
-            <div class="card h-100">
-              <a href="https://global.rakuten.com/corp/about/"><img class="card-img-top" src="files/rakuten.png" alt=""></a>
-              <div class="card-body">
-                <h4 class="card-title">
-                  <a href="#">Rakuten</a>
-                </h4>
-                <p class="card-text">[<i>Internship</i>] Software Development Engineer: Open Service Platform Development</p>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 portfolio-item">
-            <div class="card h-100">
-              <a href="#"><img class="card-img-top" src="files/ubicomp.png" alt=""></a>
-              <div class="card-body">
-                <h4 class="card-title">
-                  <a href="http://ubicomp.cc.gatech.edu/research.html">Ubicomp Group</a>
-                </h4>
-                <p class="card-text">[<i>Research</i>] Research Assistant: Transportation Informatics</p>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 portfolio-item">
-            <div class="card h-100">
-              <a href="#"><img class="card-img-top" src="files/cs3630.jpg" alt=""></a>
-              <div class="card-body">
-                <h4 class="card-title">
-                  <a href="#">Teaching Assistant</a>
-                </h4>
-                <p class="card-text">[<i>Teaching</i>] CS3630 Teaching Assistant: Intro to Robotics and Perception</p>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 portfolio-item">
-            <div class="card h-100">
-              <a href="#"><img class="card-img-top" src="files/cs2200.jpg" alt=""></a>
-              <div class="card-body">
-                <h4 class="card-title">
-                  <a href="https://www.cc.gatech.edu/content/tutoring-assistance">College of Computing Tutor</a>
-                </h4>
-                <p class="card-text">[<i>Teaching</i>] Tutor for CS2200: An Introduction to Computer Systems and Networks</p>
-              </div>
-            </div>
-          </div>
-        </div>
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
 
-    </section>
-    <!-- Project Section -->
-    <section id="projects" class="projects-section content-section text-center">
-      <div class="container">
-        <div class="row">
-          <div class="col-lg-12 text-center">
-            <h2 class="section-heading text-uppercase">Projects</h2>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-lg-4 portfolio-item">
-            <div class="card h-100">
-              <a href="#"><img class="card-img-top" src="files/gtts.png" alt=""></a>
-              <div class="card-body">
-                <h4 class="card-title">
-                  <a style = "color: #42DCA3">GT Thrift Shop</a>
-                </h4>
-                <p class="card-text">Junior Design project. A mobile platform for pre-owned product trading among Georgia Tech students.</p>
-                <span class="badge badge-secondary">Mobile</span>
-                <span class="badge badge-secondary">E-Commerce</span>
-                <span class="badge badge-secondary">iOS</span>
-                
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 portfolio-item">
-            <div class="card h-100">
-              <a href="#"><img class="card-img-top" src="http://placehold.it/700x400" alt=""></a>
-              <div class="card-body">
-                <h4 class="card-title">
-                  <a style = "color: #42DCA3">Hemorrhage Spot Recognition</a>
-                </h4>
-                <p class="card-text">Internship project. Given a patient's internal picture, this program can classify whether or not he/she has stomach bleeding spots.</p>
-                <span class="badge badge-secondary">Computer Vision</span>
-                <span class="badge badge-secondary">Health Care</span>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 portfolio-item">
-            <div class="card h-100">
-              <a href="#"><img class="card-img-top" src="http://placehold.it/700x400" alt=""></a>
-              <div class="card-body">
-                <h4 class="card-title">
-                  <a style = "color: #42DCA3">Gross Merchandise Sales Report</a>
-                </h4>
-                <p class="card-text">Internship project. </p>
-                <span class="badge badge-secondary">Web Application</span>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 portfolio-item">
-            <div class="card h-100">
-              <a href="#"><img class="card-img-top" src="http://placehold.it/700x400" alt=""></a>
-              <div class="card-body">
-                <h4 class="card-title">
-                  <a style = "color: #42DCA3">Deep Learning Scene Detector</a>
-                </h4>
-                <p class="card-text">To be updated..</p>
-                <span class="badge badge-secondary">Computer Vision</span>
-                <span class="badge badge-secondary">Machine Learning</span>
-              </div>
-            </div>
-          </div>
-          
-        </div>
-    </section>
-    <!-- Contact Section -->
-    <section id="contact" class="content-section text-center">
-      <div class="container">
-        <div class="row">
-          <div class="col-lg-8 mx-auto">
-            <h2>Contact Me</h2>
-            <ul class="list-inline banner-social-buttons">
-              <li class="list-inline-item">
-                <a href="https://www.linkedin.com/in/jihai-an-a042b0a9/" class="btn btn-default btn-md">
-                  <i class="fa fa-linkedin fa-fw"></i>
-                  <span class="network-name">LinkedIn</span>
-                </a>
-              </li>
-              <li class="list-inline-item">
-                <a href="https://github.com/alexan0218" class="btn btn-default btn-md">
-                  <i class="fa fa-github fa-fw"></i>
-                  <span class="network-name">Github</span>
-                </a>
-              </li>
-              <li class="list-inline-item">
-                <a href="https://plus.google.com/+Startbootstrap/posts" class="btn btn-default btn-md">
-                  <i class="fa fa-envelope-o fa-fw"></i>
-                  <span class="network-name">Email</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
 
-    
-    <!-- Footer -->
-    <footer>
-      <div class="container text-center">
-        <p>Copyright &copy; Jihai An 2017</p>
-      </div>
-    </footer>
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/2.jpg" alt="">
+                    </figure>
 
-    <!-- Bootstrap core JavaScript -->
-    <script src="vendor/jquery/jquery.min.js"></script>
-    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
 
-    <!-- Plugin JavaScript -->
-    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
 
-    <!-- Google Maps API Key - Use your own API key to enable the map feature. More information on the Google Maps API can be found at https://developers.google.com/maps/ -->
-    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCRngKslUGJTlibkQ3FkfTxj3Xss1UlZDA&sensor=false"></script>
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/3.jpg" alt="">
+                    </figure>
 
-    <!-- Custom scripts for this template -->
-    <script src="js/grayscale.min.js"></script>
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
 
-  </body>
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
 
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/4.jpg" alt="">
+                    </figure>
+
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
+
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
+
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/5.jpg" alt="">
+                    </figure>
+
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
+
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
+
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/6.jpg" alt="">
+                    </figure>
+
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
+
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
+
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/7.jpg" alt="">
+                    </figure>
+
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
+
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
+
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/8.jpg" alt="">
+                    </figure>
+
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
+
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
+
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/9.jpg" alt="">
+                    </figure>
+
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
+
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
+
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/10.jpg" alt="">
+                    </figure>
+
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
+
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
+
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/11.jpg" alt="">
+                    </figure>
+
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
+
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
+
+            <div class="col-12 col-md-6 col-lg-3 no-padding">
+                <div class="portfolio-content">
+                    <figure>
+                        <img src="images/12.jpg" alt="">
+                    </figure>
+
+                    <div class="entry-content flex flex-column align-items-center justify-content-center">
+                        <h3><a href="#">Flower Skin</a></h3>
+
+                        <ul class="flex flex-wrap justify-content-center">
+                            <li><a href="#">Portfolio,</a></li>
+                            <li><a href="#">Tree</a></li>
+                        </ul>
+                    </div><!-- .entry-content -->
+                </div><!-- .portfolio-content -->
+            </div><!-- .col -->
+        </div><!-- .row -->
+    </div><!-- .container-fluid -->
+</div><!-- .outer-container -->
+
+<div class="scroll-down flex flex-column justify-content-center align-items-center d-none d-lg-block">
+    <span class="arrow-down flex justify-content-center align-items-center"><img src="images/arrow-down.png" alt="arrow"></span>
+    <span class="scroll-text">Scroll Down</span>
+</div><!-- .scroll-down -->
+
+<script type='text/javascript' src='js/jquery.js'></script>
+<script type='text/javascript' src='js/custom.js'></script>
+
+</body>
 </html>
