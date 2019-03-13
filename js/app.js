@@ -51,9 +51,9 @@ UI.addImage('2018crb/12','Port Cozumel','Mexico','');
 UI.addImage('2018crb/13','Chichén Itzá','Mexico','');
 UI.addImage('2018crb/14','A towel creature','On the cruise','');
 
-UI.addImage('2017la/1','Santa Monica Beach','Los Angeles','CA');
+UI.addImage('2017la/1','Santa Monica','Los Angeles','CA');
 UI.addImage('2017la/2','Sunset@Santa Monica','Los Angeles','CA');
-UI.addImage('2017la/3','Santa Monica Beach','Los Angeles','CA');
+UI.addImage('2017la/3','Santa Monica','Los Angeles','CA');
 UI.addImage('2017la/4','Malibu','Los Angeles','CA');
 UI.addImage('2017la/5','The Getty','Los Angeles','CA');
 UI.addImage('2017la/6','The Horseshoe Bend','Page','AZ');

@@ -9,6 +9,7 @@
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
 
     <!-- FontAwesome CSS -->
     <link rel="stylesheet" href="css/font-awesome.min.css">
@@ -24,18 +25,19 @@
 
     <div class="hamburger-menu">
         <div class="menu-icon">
-            <img src="images/menu-icon.png" alt="menu icon">
-        </div><!-- .menu-icon -->
+            <i class="fas fa-ellipsis-v"></i>
+        </div>
 
         <div class="menu-close-icon">
-            <img src="images/x.png" alt="menu close icon">
-        </div><!-- .menu-close-icon -->
-    </div><!-- .hamburger-menu -->
-</header><!-- .site-header -->
+
+            <i class="fas fa-times"></i>
+        </div>
+    </div>
+</header>
 
 <nav class="site-navigation flex flex-column justify-content-between">
     <div class="site-branding d-none d-lg-block ">
-        <h1 class="site-title"><a href="index.html" rel="home"><img src="images/logo2.png" alt="Logo"></a></h1>
+        <h1 class="site-title"><a href="index.html" rel="home"><img src="images/logo_full.PNG" style="width:150px;"></a></h1>
     </div><!-- .site-branding -->
 
     <ul class="main-menu flex flex-column justify-content-center">
@@ -52,7 +54,7 @@
 
     <div class="social-profiles">
         <ul class="flex justify-content-start justify-content-lg-center align-items-center">
-            <li><a href="#"><i class="fa fa-instagram"></i></a></li>
+            <li><a href="#"><i class="fab fa-instagram"></i></a></li>
         </ul>
     </div><!-- .social-profiles -->
 </nav><!-- .site-navigation -->
@@ -71,20 +73,29 @@
             </div>
             <div>
                 <!-- self intro goes here -->
-                <h2>About Jihai <a href="files/Alex_Resume_20190213.pdf">                
-                    <button class="btn btn-light"><i class="far fa-file"></i></button>
-                  </a></h2>
-                  <p>TODO: re-write the draft, change wordings, etc..</p>
+                <h2>About Jihai 
+                    <a href="files/Alex_Resume_20190213.pdf">                
+                        <button class="btn btn-light"><i class="far fa-file"></i></button>
+                    </a>
+                </h2>
                 <p>
-                    I'm a Master of Engineering in Computer Science Candidate at Cornell University, and I graduated from Georgia Institute of Technology in May, 2018. 
-                    Throughout my career, I've been trying to obtain a wide variety of experiences to build up both my social skills and academic abilities. I've worked on...
-                    Click the file icon above to download my resume.
+                    I'm a Master of Engineering in Computer Science Candidate at <span class="font-weight-bold" style="color:#b31b1b; ">Cornell University</span>, and I obtained my Bachelor's 
+                    degree in CS from <span class="font-weight-bold" style="color:#B3A369">Georgia Institute of Technology</span> in May, 2018. Throughout my career, I've been trying to obtain 
+                    a wide variety of experiences to build up both my social skills and academic abilities. I've interned at <span  class="font-weight-bold"style="color:#bf0000;">Rakuten</span> in Tokyo, 
+                    Japan, working on back-end server programs and internal tools development. I also worked in <span class="font-weight-bold" style="color:black;">SF Technology</span>, which is 
+                    part of the SF Express Group, as a computer vision engineer. The project I worked on focuses on real-time traffic sign detection and classification. If you are interested in my work, 
+                    click the file icon above to view my resume.
                 </p>
                 <p>
-                    I'm a sporty guy who loves doing cool stuffs. I snowboard, I do a lil bit Yo-Yo, I workout... I love hip-hop music. I'm a huge fan of Juice WRLD, Ski Mask and Higher Brothers...
+                    Growing up as a kid, I spent most of my time out in the sun, being active. I got into extreme sports at an early age, doing freestyle roller skate and
+                    skateboarding. Shortly after, I found myself traveling all over the world: learning, playing, absorbing new culture and meeting amazing people. These 
+                    experiences made up some of my greatest memories. Recently, I started snowboarding. This brings me more reasons to travel. I also play a little bit Yo-yo or League
+                    when I'm free. Besides sports, a great part of my life is listening to music. I love hip-hop the most and I'm a huge fan of Juice WRLD, Ski Mask, Post Malone(if you consider him a rapper lol)
+                    and Higher Brothers.
                 </p>
                 <p>
-                    I also like to record, store and share incredible moments of my life with my phone. Check out some of my favorite pictures in the Gallery page!
+                    I believe aesthetic greatly influences my life, which leads to my last but not least hobby: I used to record, store and share incredible moments of my life with my phone. I'm definitely not
+                    a photographer. I'm just a person who cherish every piece of flash in my life. Check out some of my favorite pictures in the Gallery page!
                 </p>
 
             
@@ -103,7 +114,39 @@
             </div>
             <div>
                <!-- experiences goes here -->
-               <p>TODO: fulfill exp's, add picture + descriptions</p>
+               <div class="outer-container blog-page">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-12 col-xl-12 no-padding">
+                                    <div class="blog-content flex">
+                                        <figure>
+                                            <a href="#"><img src="images/2017jp/3.JPG" alt=""></a>
+                                        </figure>
+                    
+                                        <div class="entry-content flex flex-column justify-content-between align-items-start">
+                                            <header>
+                                                <h3><a href="#">Testing PURPOSE TITLE</a></h3>
+                    
+                                                <div class="posted-by">TOKYO,JAPAN</div>
+                                            </header>
+                                            <div>
+                                                <p>test test</p>
+                                            </div>
+                                            <footer class="flex flex-wrap align-items-center">
+                                                <div class="posted-on">December 20, 2018</div>
+                                                
+                                                <ul class="flex flex-wrap align-items-center">
+                                                    <li><a href="#">Portfolio,</a></li>
+                                                    <li><a href="#">Tree</a></li>
+                                                </ul>
+                                            </footer>
+                                        </div><!-- .entry-content -->
+                                    </div><!-- .blog-content -->
+                                </div><!-- .col -->
+
+                        </div>
+                    </div>
+                </div>  
             </div>
 
     
