@@ -6,7 +6,7 @@ class UI {
         row.innerHTML = `
             <div class="portfolio-content">
                 <figure>
-                    <img src="images/${path}.jpg">
+                    <img src="images/${path}.JPG">
                 </figure>
 
                 <div class="entry-content flex flex-column align-items-center justify-content-center">
