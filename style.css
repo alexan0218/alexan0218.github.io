@@ -45,7 +45,7 @@ a:hover, a:active {
 --------------------------------------------------------------*/
 @media screen and (min-width: 992px) {
     .outer-container {
-        padding-left: 0px;
+        padding-left: 80px;
     }
 }
 
@@ -715,9 +715,9 @@ a:hover, a:active {
 }
 
 @media screen and (max-width: 1200px) {
-    .blog-page .col-12:nth-of-type(even) .blog-content {
+    /* .blog-page .col-12:nth-of-type(even) .blog-content {
         flex-flow: row-reverse !important;
-    }
+    } */
 
     .blog-page .col-12:nth-of-type(even) .blog-content .entry-content h3::before {
         right: -50px;
