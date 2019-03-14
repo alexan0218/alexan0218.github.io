@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Jihai 'Alex' An</title>
+
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- FontAwesome CSS -->
+    <link rel="stylesheet" href="css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="site-branding">
+        <h1 class="site-title"><a href="index.html" rel="home"><img src="images/logoan.PNG" style="width:50px;"></a></h1>
+    </div><!-- .site-branding -->
+
+    <div class="hamburger-menu">
+        <div class="menu-icon">
+            <i class="fas fa-ellipsis-v"></i>
+        </div>
+
+        <div class="menu-close-icon">
+            <i class="fas fa-times"></i>
+        </div>
+    </div>
+</header>
+
+<nav class="site-navigation flex flex-column justify-content-between">
+    <div class="site-branding d-none d-lg-block ">
+        <h1 class="site-title"><a href="index.html" rel="home"><img src="images/logo_full.PNG" style="width:150px;"></a></h1>
+    </div><!-- .site-branding -->
+
+    <ul class="main-menu flex flex-column justify-content-center">
+        <li class="current-menu-item"><a href="#about">Home</a></li>  
+        <li><a href="#experiences">Experiences</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="portfolio.html">Gallery</a></li>
+    </ul>
+
+    <p>
+        <!-- Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved | This template is made with <i class="fa fa-heart-o" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a> -->
+    </p>
+
+
+    <div class="social-profiles">
+        <ul class="flex justify-content-start justify-content-lg-center align-items-center">
+            <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+        </ul>
+    </div><!-- .social-profiles -->
+</nav><!-- .site-navigation -->
+
+<div class="nav-bar-sep d-lg-none"></div>
+
+<div class="outer-container">
+    <div class="container single-portfolio">
+        <div class="row">
+            <div class="col-12">
+                <div class="featured-img">
+                    <figure>
+                        <img src="images/projects/project1.PNG" alt="">
+                    </figure>
+                </div><!-- .content-area -->
+            </div><!-- .col-12 -->
+
+            <div class="col-12 col-lg-12">
+                <div class="content-area">
+                    <header class="entry-header">
+                        <h1>Real-time Traffic Signs Detection & Classification</h1>
+                    </header><!-- .entry-header -->
+
+                    <div class="entry-content">
+                        <p>
+                            This internship project aims to detect and classify traffic signs from given pictures correctly
+                            in real-time(>15FPS). My work ranges from the data pre-processing to the final model evaluation
+                            and visualization.
+                        </p>
+                        <p>
+                            The dataset we used for training is the Tsinghua-Tecent-100K(TT100K), which consists 221 traffic sign classes.
+                            TT100K is an imbalanced dataset, meaning that some classes has much more training instances than others. For
+                            example, the top 5 classes has over 400 training images; However, the remainings have less than 100 images. Random
+                            crop is applied to the dataset to handle the imbalance problem. After performing the random crop, I obtained over 40k
+                            training instances. Furthur actions like rotating, mirrowing and changing the intensity are applied during the augmentation.
+                        </p>
+                        <p>
+                            The model I chose is the Yolo framework, which is the state-of-the-art object detection model. Since the project has a 
+                            strong requirement on the processing speed, I modified the Yolo Tiny v3 network, removing 3 anchors and corresponding layers 
+                            and changing some convolution layers' dimensions.
+                        </p>
+                        <p>
+                            Before training, I used K-means clustering to find the proper anchor sizes and passed them into the model. Before the actual training,
+                            the model is initialized as the ImageNet pretrained model. The training is a two-phases process: During the first 50k epochs,
+                            the model is trained only for detection (which means the training data has only one class: isSign). After the first phase, the 
+                            model has an mAP of 0.7914. In the second training phase, classes are restored, 30k more epochs are trained to find-tune the 
+                            detection model.
+                        </p>
+                        <p>
+                            The final model has an mAP of 91% with 30ms per input. Using the OpenCV together with the model, the inference can reach 17FPS on a CPU.
+                        </p>
+                    </div><!-- .entry-content -->
+                </div><!-- .content-area -->
+            </div><!-- .col-12 -->
+
+            <div class="col-12 col-lg-12">
+                <div class="entry-meta">
+                    <div class="posted-tags">
+                        <label>tags</label>
+                        <span class="badge badge-secondary text-white font-weight-light">Python</span>
+                        <span class="badge badge-secondary text-white font-weight-light">Docker</span>
+                        <span class="badge badge-secondary text-white font-weight-light">Deep Learning</span>
+                        <span class="badge badge-secondary text-white font-weight-light">Computer Vision</span>
+                        <span class="badge badge-secondary text-white font-weight-light">OpenCV</span>
+                        <span class="badge badge-secondary text-white font-weight-light">git</span>
+                    </div>
+                </div>
+            </div>
+        </div><!-- .row -->
+
+        <div class="row">
+            <div class="col">
+                <nav class="post-nav">
+                    <ul class="flex justify-content-between align-items-center">
+                        <li><a href="index.html#projects"><i class="fas fa-angle-left"></i></a></li>
+                        <li><a href="index.html#projects"><i class="fas fa-ellipsis-h"></i></a></li>
+                        <li><a href="project2.html"><i class="fas fa-angle-right"></i></a></li>
+                    </ul>
+                </nav><!-- .post-nav -->
+            </div><!-- .col -->
+        </div><!-- .row -->
+    </div><!-- .container -->
+</div><!-- .outer-container -->
+
+<script type='text/javascript' src='js/jquery.js'></script>
+<script type='text/javascript' src='js/custom.js'></script>
+<script type='text/javascript' src='js/app.js'></script>
+</body>
+</html>
