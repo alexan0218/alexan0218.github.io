@@ -45,7 +45,7 @@ a:hover, a:active {
 --------------------------------------------------------------*/
 @media screen and (min-width: 992px) {
     .outer-container {
-        padding-left: 80px;
+        padding-left: 0px;
     }
 }
 
@@ -142,7 +142,7 @@ a:hover, a:active {
 
 .main-menu li a:hover,
 .main-menu li.current-menu-item a {
-    color: #f0437e;
+    color: #4bcd00;
 }
 
 /*
@@ -165,7 +165,7 @@ a:hover, a:active {
 }
 
 .social-profiles ul li a:hover {
-    color: #f0437e;
+    color: #4bcd00;
 }
 
 .nav-bar-sep {
@@ -215,7 +215,7 @@ a:hover, a:active {
 
     .main-menu li:hover::after,
     .main-menu li.current-menu-item::after {
-        color: #f0437e;
+        color: #4bcd00;
     }
 
     .site-navigation {
@@ -643,7 +643,7 @@ a:hover, a:active {
 }
 
 .blog-page .blog-content:hover {
-    background: #f0437e;
+    background: #4bcd00;
 }
 
 .blog-page .blog-content header {
@@ -704,7 +704,7 @@ a:hover, a:active {
 }
 
 .blog-page .blog-content footer li a {
-    color: #f0437e;
+    color: #4bcd00;
 }
 
 .blog-page .blog-content:hover .entry-content h3 a,
@@ -802,7 +802,7 @@ a:hover, a:active {
 .single-page .entry-header .post-meta a {
     display: inline-block;
     margin-right: 6px;
-    color: #f0437e;
+    color: #4bcd00;
 }
 
 .single-post .content-area h1,
@@ -916,7 +916,7 @@ a:hover, a:active {
 .post-comments .reply a:hover {
     border-color: transparent;
     color: #fff;
-    background: #f0437e;
+    background: #4bcd00;
 }
 
 .comment-list ol.children {
@@ -985,7 +985,7 @@ a:hover, a:active {
     letter-spacing: 0.15rem;
     outline: none;
     cursor: pointer;
-    background: #f0437e;
+    background: #4bcd00;
 }
 
 /*
