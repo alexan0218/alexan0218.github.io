@@ -27,14 +27,14 @@ UI.addImage('2019orl/3','Universal Studio','Orlando','FL');
 UI.addImage('2019orl/4','Walt Disney World','Orlando','FL');
 UI.addImage('2019orl/5','Walt Disney World','Orlando','FL');
 
-UI.addImage('CORNELL/1','Cornell','Ithaca','NY');
-UI.addImage('CORNELL/2','Cornell','Ithaca','NY');
-UI.addImage('CORNELL/3','Cornell','Ithaca','NY');
-UI.addImage('CORNELL/4','Cornell','Ithaca','NY');
-UI.addImage('CORNELL/5','The Greek Peak','Cortland','NY');
-UI.addImage('CORNELL/7','Time Square','New York City','NY');
+UI.addImage('school/1','Cornell','Ithaca','NY');
+UI.addImage('school/2','Cornell','Ithaca','NY');
+UI.addImage('school/3','Cornell','Ithaca','NY');
+UI.addImage('school/4','Cornell','Ithaca','NY');
+UI.addImage('school/5','The Greek Peak','Cortland','NY');
+UI.addImage('school/7','Time Square','New York City','NY');
 
-UI.addImage('CORNELL/6','Tybee Island','Savannah','GA');
+UI.addImage('school/6','Tybee Island','Savannah','GA');
 
 UI.addImage('2018crb/1','Labadee','Haiti','');
 UI.addImage('2018crb/2','Labadee','Haiti','');
