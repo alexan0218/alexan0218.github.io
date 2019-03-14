@@ -392,6 +392,11 @@ a:hover, a:active {
     opacity: 1;
 }
 
+.portfolio-content:active .entry-content {
+    visibility: hidden;
+    opacity: 0;
+}
+
 .portfolio-content h3 {
     margin-bottom: 0;
     font-family: 'Poppins', sans-serif;
