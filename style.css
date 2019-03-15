@@ -169,7 +169,7 @@ a:hover, a:active {
 }
 
 .nav-bar-sep {
-    height: 78px;
+    height: 60px;
 }
 
 @media screen and (max-width: 992px) {
@@ -179,6 +179,7 @@ a:hover, a:active {
         left: 0;
         z-index: 999;
         width: 100%;
+        height: 65px;
         padding: 15px 30px;
         background: #fff;
         box-shadow: 0 12px 24px rgba(0,0,0,.09);
@@ -191,20 +192,26 @@ a:hover, a:active {
         align-items: center;
     }
 
+    .site-title {
+        padding: 20px 0px 10px 0;
+    }
+
     .hamburger-menu {
         flex-flow: column;
     }
 
     .hamburger-menu .menu-icon, .hamburger-menu .menu-close-icon {
         position: absolute;
-        top: 26px;
-        right: 24px;
+        top: 20px;
+        right: 15px;
     }
 
     .main-menu li {
         position: relative;
     }
-
+    .main-menu ul {
+        font-size: 1000px;
+    }
     .main-menu li::after {
         content: '';
         position: absolute;
@@ -219,14 +226,13 @@ a:hover, a:active {
     }
 
     .site-navigation {
-        position: absolute;
-        top: 78px;
+        position: fixed;
+        top: 55px;
         left: 0;
         z-index: 99;
         width: 100%;
-        height: 500px;
-        background: #fff;
-        box-shadow: 0 12px 24px rgba(0,0,0,.09);
+        background: #f7f7f7;
+        box-shadow: 0 12px 24px rgba(0,0,0,.1);
         visibility: hidden;
         opacity: 0;
         transition: all 0.35s;
@@ -238,7 +244,7 @@ a:hover, a:active {
     }
 
     .social-profiles ul {
-        padding: 80px 15px 30px;
+        padding: 0px 10px 10px;
         margin: 0;
     }
 }
@@ -390,11 +396,6 @@ a:hover, a:active {
 .portfolio-content:hover .entry-content {
     visibility: visible;
     opacity: 1;
-}
-
-.portfolio-content:active .entry-content {
-    visibility: hidden;
-    opacity: 0;
 }
 
 .portfolio-content h3 {
@@ -664,7 +665,7 @@ a:hover, a:active {
     position: absolute;
     top: 7px;
     left: -35px ;
-    z-index: 99;
+    z-index: 98;
     width: 20px;
     height: 20px;
     transform: rotate(45deg);
@@ -729,7 +730,7 @@ a:hover, a:active {
         right: -50px;
         left: auto;
     }
-} */ */
+} */ 
 
 @media screen and (max-width: 768px) {
     .blog-page .col-12:nth-of-type(even) .blog-content .entry-content h3::before {

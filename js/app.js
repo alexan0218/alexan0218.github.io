@@ -12,8 +12,8 @@ class UI {
                 <div class="entry-content flex flex-column align-items-center justify-content-center">
                     <h3>${place}</h3>
                     <ul class="flex flex-wrap justify-content-center">
-                        <li class="image-description">${city} </li>
-                        <li class="image-description">${state}</li>
+                        <li style="color: grey; font-size: 14px;">${city} </li>
+                        <li style="color: grey; font-size: 14px;">${state}</li>
                     </ul>
                 </div>
             </div>
