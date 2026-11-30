@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found</title>
+<script>
+  // Old URLs (e.g. /blog.html, /portfolio.html) now live in the Time Machine app.
+  (function () {
+    var p = location.pathname;
+    var inFrame = window.top !== window.self;
+    var legacy = p.indexOf('/legacy/') === 0;
+    if (!inFrame && !legacy && p !== '/' && p !== '/404.html') {
+      location.replace('/?open=timemachine&path=' + encodeURIComponent('/legacy' + p) + location.hash);
+    }
+  })();
+</script>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #16141a; color: #f3eee6; font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 24px; }
+  a { color: #ffb23e; }
+</style>
+</head>
+<body>
+  <main>
+    <h1 style="font-weight:600;font-size:22px;margin:0 0 8px">This page doesn’t exist</h1>
+    <p style="margin:0;color:#cfc8bd">Go to the <a href="/" target="_top">home screen</a>.</p>
+  </main>
+</body>
+</html>

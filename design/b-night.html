@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Serif+SC:wght@900&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>
+:root{--amber:#FFB23E;--amber-dim:rgba(255,178,62,.16);--txt:#F3EEE6;--mut:#CFC8BD;--smoke:rgba(22,20,26,.26);--edge:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Geist,system-ui,sans-serif;color:var(--txt);overflow:hidden;background:#0d0c12 url(../public/wallpapers/tokyo-night.webp) center 60%/cover}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 100%,rgba(10,8,14,.15),rgba(10,8,14,.7))}
+.status{position:fixed;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13.5px;font-weight:500;z-index:5}
+.status .l,.status .r{display:flex;gap:14px;align-items:center}
+.mark{font-family:"Noto Serif SC";font-weight:900;color:var(--amber);font-size:16px}
+.glass{background:var(--smoke);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+.home{position:absolute;inset:34px 0 120px;padding:36px 56px;display:grid;grid-template-columns:repeat(8,96px);grid-auto-rows:118px;gap:18px 34px;align-content:start}
+.w{border-radius:26px;padding:20px;grid-column:span 2;grid-row:span 2}
+.w-clock .t{font-size:70px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.w-clock .d{color:var(--mut);text-shadow:0 1px 3px rgba(0,0,0,.4);font-size:15px;margin-top:8px}
+.w-clock .loc{margin-top:42px;font-size:14px;display:flex;justify-content:space-between;color:var(--mut)}
+.w-clock .loc b{color:var(--txt);font-weight:500}
+.w-music{display:flex;flex-direction:column;justify-content:space-between}
+.w-music .art{width:78px;height:78px;border-radius:14px;background:url(../public/wallpapers/tokyo-sunset-sm.webp) center/cover}
+.w-music .np{font-size:12.5px;color:var(--amber);font-weight:500}
+.w-music .song{font-size:18px;font-weight:600;margin-top:4px}
+.w-music .by{color:var(--mut);font-size:14px}
+.bars{display:flex;gap:3px;align-items:end;height:18px}
+.bars i{width:3px;background:var(--amber);border-radius:2px}
+.app{text-shadow:0 1px 4px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13.5px;font-weight:500;text-align:center}
+.ic{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;position:relative;color:var(--txt);
+  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.02));backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18)}
+.ic svg{width:34px;height:34px}
+.ic.hot{color:var(--amber)}
+.badge{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:var(--amber);color:#1a1408;display:grid;place-items:center}
+.badge svg{width:13px;height:13px}
+.dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:14px;padding:12px;border-radius:30px;z-index:2}
+.dock .ic{width:62px;height:62px;border-radius:19px}
+.dock .ic svg{width:28px;height:28px}
+.dock .on::after{content:"";position:absolute;bottom:-8px;width:16px;height:3px;border-radius:2px;background:var(--amber)}
+
+.win{position:absolute;left:640px;top:322px;width:740px;height:450px;border-radius:22px;overflow:hidden;z-index:3;display:flex;flex-direction:column;background:rgba(14,12,18,.38)}
+.bar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.1);font-size:13px;color:var(--mut)}
+.ctl{display:flex;gap:8px}
+.ctl i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-style:normal;font-size:12px;color:var(--txt)}
+.term{font-family:"Geist Mono",monospace;font-size:14px;line-height:1.7;padding:18px 22px;color:#e8e2d8;filter:blur(5px);opacity:.6;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.term .p{color:var(--amber)}
+.scrim{position:absolute;inset:42px 0 0;background:rgba(8,7,10,.12)}
+.sheet{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:360px;border-radius:28px;padding:30px 28px 24px;text-align:center;background:rgba(36,32,40,.32);backdrop-filter:blur(34px) saturate(1.8);-webkit-backdrop-filter:blur(34px) saturate(1.8);border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+.fid{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;display:grid;place-items:center;color:var(--amber);background:var(--amber-dim);box-shadow:0 0 0 8px rgba(255,178,62,.06),0 0 40px rgba(255,178,62,.25)}
+.fid svg{width:48px;height:48px}
+.sheet h3{font-size:20px;font-weight:600}
+.sheet p{color:var(--mut);font-size:14.5px;line-height:1.45;margin:8px 0 22px}
+.sheet .go{display:block;padding:13px;border-radius:14px;background:var(--amber);color:#1b1408;font-weight:600;font-size:15px}
+.sheet .alt{display:block;margin-top:12px;font-size:14px;color:var(--mut)}
+
+@media (max-width:700px){
+  .status{height:46px;padding:0 26px;font-size:15px}
+  .status .date{display:none}
+  .status .l{font-weight:600}
+  .home{inset:46px 0 0;padding:14px 22px;grid-template-columns:repeat(4,1fr);gap:16px 10px;grid-auto-rows:auto}
+  .w{grid-column:span 4;grid-row:auto;padding:16px}
+  .w-music{display:none}
+  .w-clock .t{font-size:52px}
+  .w-clock .loc{margin-top:16px}
+  .ic{width:64px;height:64px;border-radius:19px}
+  .ic svg{width:29px;height:29px}
+  .app{font-size:12px}
+  .dock{bottom:14px;gap:18px;padding:12px 18px}
+  .dock .ic{width:60px;height:60px}
+  .win{left:0;top:46px;width:100%;height:calc(100% - 46px);border-radius:0}
+  .sheet{width:auto;left:12px;right:12px;top:auto;bottom:12px;transform:none;border-radius:30px}
+}
+</style>
+</head>
+<body>
+<div class="status">
+  <div class="l"><span>18:42</span><span class="date">Sun Nov 30</span></div>
+  <div class="r"><span data-icon="wifi" data-size="17"></span></div>
+</div>
+
+<main class="home">
+  <div class="w w-clock glass">
+    <div class="t">18:42</div>
+    <div class="d">Sunday, November 30</div>
+    <div class="loc"><span>Tokyo</span><b>08:42</b></div>
+    <div class="loc" style="margin-top:8px"><span>Shenzhen</span><b>07:42</b></div>
+  </div>
+  <div class="w w-music glass">
+    <div style="display:flex;justify-content:space-between;align-items:start"><div class="art"></div><div class="bars"><i style="height:8px"></i><i style="height:16px"></i><i style="height:11px"></i><i style="height:18px"></i><i style="height:6px"></i></div></div>
+    <div><div class="np">On repeat</div><div class="song">Lucid Dreams</div><div class="by">Juice WRLD</div></div>
+  </div>
+  <div class="app"><div class="ic" data-icon="about"></div>About</div>
+  <div class="app"><div class="ic" data-icon="photos"></div>Photos</div>
+  <div class="app"><div class="ic" data-icon="projects"></div>Projects</div>
+  <div class="app"><div class="ic" data-icon="blog"></div>Blog</div>
+  <div class="app"><div class="ic" data-icon="timemachine"></div>Time Machine</div>
+  <div class="app"><div class="ic" data-icon="settings"></div>Settings</div>
+  <div class="app"><div class="ic hot" data-icon="terminal"><span class="badge" data-icon="lock" data-sw="2.4"></span></div>Terminal</div>
+  <div class="app"><div class="ic" data-icon="music"></div>Music</div>
+</main>
+
+<div class="win glass">
+  <div class="bar"><div class="ctl"><i>✕</i></div><span>Terminal</span><div class="ctl"><i>–</i><i>⤢</i></div></div>
+  <div class="term">
+    <div><span class="p">alex@an ~ %</span> whoami</div><div>alex — admin</div>
+    <div><span class="p">alex@an ~ %</span> ls /home/alex</div><div>drafts/  notes.md  photos/  todo.txt</div>
+    <div><span class="p">alex@an ~ %</span> cat todo.txt</div><div>- ship the new site</div><div>- write the snowboard post</div>
+    <div><span class="p">alex@an ~ %</span> open timemachine /legacy/blog.html</div>
+    <div><span class="p">alex@an ~ %</span> tree /system/apps</div><div>├── about</div><div>├── settings</div><div>├── terminal</div><div>└── timemachine</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="fid" data-icon="face" data-sw="1.6"></div>
+    <h3>Terminal is locked</h3>
+    <p>Only Alex can open the Terminal. Use your passkey to unlock it on this device.</p>
+    <span class="go">Unlock with passkey</span>
+    <span class="alt">Not Alex? Go back home</span>
+  </div>
+</div>
+
+<nav class="dock glass">
+  <div class="ic" data-icon="about"></div>
+  <div class="ic" data-icon="photos"></div>
+  <div class="ic" data-icon="timemachine"></div>
+  <div class="ic hot on" data-icon="terminal"></div>
+</nav>
+</body>
+</html>

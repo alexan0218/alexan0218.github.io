@@ -1,0 +1,8 @@
+.term { height: 100%; overflow: auto; padding: 14px 18px 30px; font: 13.5px/1.65 var(--mono); color: #ece6dc; cursor: text; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.term-line { white-space: pre-wrap; word-break: break-word; }
+.term-line.err { color: #ff9d8f; }
+.term-prompt { color: var(--accent); margin-right: 8px; }
+.term-prompt b { font-weight: 500; color: #ece6dc; }
+.term-input { display: flex; align-items: baseline; }
+.term-input input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: inherit; font: inherit; caret-color: var(--accent); padding: 0; }
+.phone .term { font-size: 13px; }

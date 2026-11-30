@@ -1,0 +1,52 @@
+.tomato { position: relative; height: 100%; overflow: hidden; background: radial-gradient(90% 70% at 70% 30%, rgba(255, 178, 62, 0.1), transparent 60%), linear-gradient(180deg, #1b1820 0%, #0f0e13 100%); user-select: none; -webkit-user-select: none; }
+.tomato-stage { position: absolute; inset: 0; touch-action: none; }
+.tomato-top { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; }
+.tomato-top > * { pointer-events: auto; }
+.tomato-top-right { display: flex; align-items: center; gap: 10px; }
+.tomato-stats { font-size: 13px; color: var(--mut); }
+.seg { display: inline-flex; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); }
+.seg button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: var(--mut); }
+.seg button[aria-selected="true"] { background: rgba(255, 255, 255, 0.14); color: var(--txt); }
+
+.tomato-panel { position: absolute; left: 24px; bottom: 24px; width: 300px; border-radius: 24px; padding: 18px; display: grid; gap: 14px; }
+.dur { display: flex; align-items: center; justify-content: space-between; }
+.dur-value { font-size: 15px; color: var(--mut); }
+.dur-value b { font-size: 40px; font-weight: 600; color: var(--txt); letter-spacing: -0.03em; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.round { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.12); }
+.round:disabled { opacity: 0.35; cursor: default; }
+.presets { display: flex; gap: 8px; }
+.presets .chip { flex: 1; justify-content: center; }
+.start { padding: 13px; font-size: 15px; border-radius: 14px; }
+.clock { font-size: 56px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.clock.paused { color: var(--mut); }
+.stage-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.stage-chip { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
+.stage-chip i { width: 10px; height: 10px; border-radius: 50%; }
+.muted { color: var(--mut); }
+.progress { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.25s linear; }
+.actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+.tomato-note { margin: 0; font-size: 13px; color: var(--accent); }
+.tomato-hint { position: absolute; right: 24px; bottom: 22px; margin: 0; font-size: 13px; color: var(--mut); background: rgba(0, 0, 0, 0.3); padding: 6px 12px; border-radius: 999px; pointer-events: none; }
+.tomato-error { position: absolute; top: 54px; right: 14px; margin: 0; font-size: 13px; color: #ff9d8f; }
+
+.shelf-bar { white-space: nowrap; position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--mut); background: rgba(0, 0, 0, 0.35); padding: 6px; border-radius: 999px; }
+
+.review { position: absolute; right: 18px; top: 60px; max-height: calc(100% - 78px); width: 290px; border-radius: 22px; padding: 16px 18px; overflow: auto; }
+.review h2 { font-size: 20px; font-weight: 600; margin: 10px 0 4px; }
+.review p { margin: 0 0 14px; font-size: 13.5px; }
+.review ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.review li { display: grid; grid-template-columns: 12px 1fr auto; column-gap: 10px; align-items: center; padding: 9px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font-size: 13.5px; }
+.review li i { width: 10px; height: 10px; border-radius: 50%; grid-row: span 2; }
+.review li small { grid-column: 2 / 4; color: var(--dim); font-size: 12px; }
+.link-back { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-size: 14px; }
+
+@container (max-width: 700px) {
+  .tomato-panel { left: 12px; right: 12px; bottom: 34px; width: auto; padding: 14px; gap: 10px; }
+  .clock { font-size: 44px; }
+  .dur-value b { font-size: 32px; }
+  .tomato-stats { display: none; }
+  .tomato-hint { top: 56px; bottom: auto; right: 14px; }
+  .review { left: 12px; right: 12px; top: auto; bottom: 34px; width: auto; max-height: 42%; }
+  .shelf-bar { bottom: 40px; }
+}
