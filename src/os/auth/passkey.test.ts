@@ -33,7 +33,7 @@ async function makeAssertion(opts: { rpId: string; origin: string; challenge: Ui
 
 describe('passkey verification', () => {
   const challenge = crypto.getRandomValues(new Uint8Array(32));
-  const site = { rpId: 'anjihaialex.com', origin: 'https://anjihaialex.com' };
+  const site = { rpId: 'alexan0218.github.io', origin: 'https://alexan0218.github.io' };
 
   it('accepts a valid ES256 assertion', async () => {
     const { key, parts } = await makeAssertion({ ...site, challenge });

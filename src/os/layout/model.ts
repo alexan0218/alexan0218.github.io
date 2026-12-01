@@ -1,116 +1,204 @@
 /**
- * Home screen layout: pages of item ids plus a dock. Items are app ids or widget ids ("w:clock").
+ * Home screen layout: a dock (ordered app ids) plus items placed on grid cells of numbered pages.
+ * Items are app ids or widget instances ("w:clock", "w:clock#2"). A widget covers 2×2 cells from its
+ * top-left cell; an icon covers one. Cells may stay empty, so items stay exactly where they were dropped.
  * Pure functions so they can be unit tested.
  */
-export interface Layout {
-  pages: string[][];
-  dock: string[];
-}
-
 export type FormFactor = 'phone' | 'tablet' | 'desktop';
 
+export interface Cell {
+  page: number;
+  col: number;
+  row: number;
+}
+
+export interface Layout {
+  dock: string[];
+  items: Record<string, Cell>;
+}
+
+/** Stored before grid positions existed: each page was an ordered list packed from the first slot. */
+export interface LegacyLayout {
+  dock: string[];
+  pages: string[][];
+}
+
+export interface Grid {
+  cols: number;
+  rows: number;
+}
+
 export const DOCK_MAX = 6;
+
+export const WIDGET_KINDS = [
+  { kind: 'w:clock', name: 'World clock', description: 'Local time plus Tokyo and Shenzhen' },
+  { kind: 'w:music', name: 'On repeat', description: 'The song I keep coming back to' },
+  { kind: 'w:memory', name: 'Memory', description: 'Session memory and what is using it' },
+] as const;
+
+const DEFAULT_WIDGETS = ['w:clock', 'w:music'];
+
 export const isWidget = (id: string) => id.startsWith('w:');
-/** Widgets take a 2×2 block (4 slots); icons take 1. */
-export const slotsOf = (id: string) => (isWidget(id) ? 4 : 1);
+export const widgetKind = (id: string) => id.split('#')[0];
+const knownWidget = (id: string) => WIDGET_KINDS.some((k) => k.kind === widgetKind(id));
+export const spanOf = (id: string) => (isWidget(id) ? { w: 2, h: 2 } : { w: 1, h: 1 });
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
-export const WIDGETS = ['w:clock', 'w:music'];
-
-export function defaultLayout(appIds: string[]): Layout {
-  const dock = ['tomato', 'terminal'].filter((id) => appIds.includes(id));
-  const preferred = ['about', 'timemachine', 'settings'];
-  const rest = appIds.filter((id) => !dock.includes(id) && !preferred.includes(id));
-  return {
-    pages: [[...WIDGETS, ...preferred.filter((id) => appIds.includes(id)), ...rest]],
-    dock,
-  };
+/** A widget id not used yet: the kind itself, then "kind#2", "kind#3", … */
+export function newWidgetId(kind: string, taken: Iterable<string>): string {
+  const used = new Set(taken);
+  if (!used.has(kind)) return kind;
+  for (let i = 2; ; i++) if (!used.has(`${kind}#${i}`)) return `${kind}#${i}`;
 }
 
-/** Make the layout match the installed apps: drop unknown ids and duplicates, append new apps. */
-export function reconcile(layout: Layout, appIds: string[], widgetIds: string[] = WIDGETS): Layout {
-  const known = new Set([...appIds, ...widgetIds]);
-  const seen = new Set<string>();
-  const keep = (id: string) => {
-    if (!known.has(id) || seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  };
-  const dock = layout.dock.filter((id) => !isWidget(id)).filter(keep).slice(0, DOCK_MAX);
-  const pages = layout.pages.map((p) => p.filter(keep));
-  const missing = appIds.filter((id) => !seen.has(id));
-  if (missing.length) {
-    if (!pages.length) pages.push([]);
-    pages[pages.length - 1].push(...missing);
-  }
-  return { pages: pages.length ? pages : [[]], dock };
+/** Item ids in reading order: page, then row, then column. */
+export function ordered(items: Record<string, Cell>): string[] {
+  return Object.keys(items).sort((a, b) => {
+    const x = items[a];
+    const y = items[b];
+    return x.page - y.page || x.row - y.row || x.col - y.col;
+  });
 }
 
-/** Push items that don't fit a page onto the next page. Never loses items. */
-export function flow(pages: string[][], capacity: number): string[][] {
-  const out: string[][] = [];
-  let carry: string[] = [];
-  for (const page of [...pages]) {
-    const items = [...carry, ...page];
-    carry = [];
-    const fit: string[] = [];
-    let used = 0;
-    for (const id of items) {
-      if (used + slotsOf(id) <= capacity || fit.length === 0) {
-        fit.push(id);
-        used += slotsOf(id);
-      } else carry.push(id);
+/** Number of pages that hold items (at least one). */
+export function pageCount(l: Layout): number {
+  return Math.max(1, ...Object.values(l.items).map((c) => c.page + 1));
+}
+
+/** Items whose area overlaps `id` placed at `at` (never `id` itself). */
+export function overlaps(items: Record<string, Cell>, id: string, at: Cell): string[] {
+  const a = spanOf(id);
+  return Object.entries(items)
+    .filter(([other, c]) => {
+      if (other === id || c.page !== at.page) return false;
+      const b = spanOf(other);
+      return at.col < c.col + b.w && c.col < at.col + a.w && at.row < c.row + b.h && c.row < at.row + a.h;
+    })
+    .map(([other]) => other);
+}
+
+const inBounds = (id: string, at: Cell, g: Grid) => {
+  const s = spanOf(id);
+  return at.page >= 0 && at.col >= 0 && at.row >= 0 && at.col + s.w <= g.cols && at.row + s.h <= g.rows;
+};
+
+export const fits = (items: Record<string, Cell>, id: string, at: Cell, g: Grid) => inBounds(id, at, g) && overlaps(items, id, at).length === 0;
+
+/** First free spot for `id`, scanning pages from `fromPage` in reading order. Adds pages as needed. */
+export function firstFree(items: Record<string, Cell>, id: string, g: Grid, fromPage = 0): Cell {
+  const s = spanOf(id);
+  for (let page = Math.max(0, fromPage); page < fromPage + 500; page++) {
+    for (let row = 0; row + s.h <= g.rows; row++) {
+      for (let col = 0; col + s.w <= g.cols; col++) {
+        const at = { page, col, row };
+        if (overlaps(items, id, at).length === 0) return at;
+      }
     }
-    out.push(fit);
   }
-  while (carry.length) {
-    const next = flow([carry], capacity);
-    out.push(next[0]);
-    carry = next.slice(1).flat();
-  }
+  return { page: fromPage + 500, col: 0, row: 0 };
+}
+
+/** Put each id in the first free spot after the items already placed (the old packed order). */
+export function pack(ids: string[], g: Grid, items: Record<string, Cell> = {}): Record<string, Cell> {
+  const out = { ...items };
+  for (const id of ids) out[id] = firstFree(out, id, g);
   return out;
 }
 
-export function pruneEmptyPages(pages: string[][]): string[][] {
-  const kept = pages.filter((p) => p.length);
-  return kept.length ? kept : [[]];
+export function defaultLayout(appIds: string[], g: Grid): Layout {
+  const dock = ['tomato', 'terminal'].filter((id) => appIds.includes(id));
+  const preferred = ['about', 'timemachine', 'settings'].filter((id) => appIds.includes(id));
+  const rest = appIds.filter((id) => !dock.includes(id) && !preferred.includes(id));
+  return { dock, items: pack([...DEFAULT_WIDGETS, ...preferred, ...rest], g) };
 }
 
-/** Which container ("page-N" or "dock") holds an item. */
-export function containerOf(layout: Layout, id: string): string | undefined {
-  if (layout.dock.includes(id)) return 'dock';
-  const i = layout.pages.findIndex((p) => p.includes(id));
-  return i >= 0 ? `page-${i}` : undefined;
-}
+const isLegacy = (l: Layout | LegacyLayout): l is LegacyLayout => Array.isArray((l as LegacyLayout).pages);
+const isCell = (c: unknown): c is Cell =>
+  !!c && [(c as Cell).page, (c as Cell).col, (c as Cell).row].every((n) => Number.isInteger(n) && n >= 0);
 
-export function getItems(layout: Layout, container: string): string[] {
-  if (container === 'dock') return layout.dock;
-  const i = Number(container.replace('page-', ''));
-  return layout.pages[i] ?? [];
-}
+/**
+ * Make a stored layout valid for this grid and these apps: drop unknown or duplicate ids, keep every
+ * item whose cell still fits, and move the rest (plus newly installed apps) to the first free spots.
+ */
+export function normalize(stored: Layout | LegacyLayout | null | undefined, appIds: string[], g: Grid): Layout {
+  if (!stored) return defaultLayout(appIds, g);
+  const apps = new Set(appIds);
+  const seen = new Set<string>();
+  const keep = (id: string) => {
+    if (seen.has(id) || !(apps.has(id) || (isWidget(id) && knownWidget(id)))) return false;
+    seen.add(id);
+    return true;
+  };
 
-function withItems(layout: Layout, container: string, items: string[]): Layout {
-  if (container === 'dock') return { ...layout, dock: items };
-  const i = Number(container.replace('page-', ''));
-  const pages = layout.pages.map((p) => [...p]);
-  while (pages.length <= i) pages.push([]);
-  pages[i] = items;
-  return { ...layout, pages };
+  const dock: string[] = [];
+  const homeless: string[] = [];
+  for (const id of stored.dock ?? []) {
+    if (!keep(id)) continue;
+    (isWidget(id) || dock.length >= DOCK_MAX ? homeless : dock).push(id);
+  }
+
+  const items: Record<string, Cell> = {};
+  if (isLegacy(stored)) {
+    homeless.push(...stored.pages.flat().filter(keep));
+  } else {
+    const src = stored.items ?? {};
+    for (const id of ordered(src)) {
+      if (!keep(id)) continue;
+      const c = src[id];
+      if (isCell(c) && fits(items, id, c, g)) items[id] = { page: c.page, col: c.col, row: c.row };
+      else homeless.push(id);
+    }
+  }
+  homeless.push(...appIds.filter((id) => !seen.has(id)));
+  return { dock, items: pack(homeless, g, items) };
 }
 
 /**
- * Move `id` into `to` at `index` (or the end). Returns the same layout if the move is not allowed:
- * widgets never go in the dock, and the dock holds at most DOCK_MAX icons.
+ * Move `id` onto the grid at `to` (clamped so it fits). Items in the way move to the dragged item's
+ * old spot when they fit there (a swap), otherwise to the first free spots from that page on.
  */
-export function moveItem(layout: Layout, id: string, to: string, index?: number): Layout {
-  const from = containerOf(layout, id);
-  if (!from) return layout;
-  if (to === 'dock' && isWidget(id)) return layout;
-  if (to === 'dock' && from !== 'dock' && layout.dock.length >= DOCK_MAX) return layout;
-  const source = getItems(layout, from).filter((x) => x !== id);
-  let next = withItems(layout, from, source);
-  const target = from === to ? source : [...getItems(next, to)];
-  const at = index === undefined ? target.length : Math.max(0, Math.min(index, target.length));
-  target.splice(at, 0, id);
-  next = withItems(next, to, target);
-  return next;
+export function placeAt(l: Layout, id: string, to: Cell, g: Grid): Layout {
+  const s = spanOf(id);
+  const at = { page: Math.max(0, to.page), col: clamp(to.col, 0, g.cols - s.w), row: clamp(to.row, 0, g.rows - s.h) };
+  const from = l.items[id];
+  const items = { ...l.items };
+  delete items[id];
+  const displaced = overlaps(items, id, at);
+  for (const d of displaced) delete items[d];
+  items[id] = at;
+  for (const d of displaced) items[d] = from && fits(items, d, from, g) ? { ...from } : firstFree(items, d, g, at.page);
+  return { dock: l.dock.filter((x) => x !== id), items };
+}
+
+/** Move `id` into the dock at `index`. Widgets never go in the dock, and it holds at most DOCK_MAX icons. */
+export function moveToDock(l: Layout, id: string, index?: number): Layout {
+  if (isWidget(id)) return l;
+  if (!l.dock.includes(id) && l.dock.length >= DOCK_MAX) return l;
+  const dock = l.dock.filter((x) => x !== id);
+  dock.splice(index === undefined ? dock.length : clamp(index, 0, dock.length), 0, id);
+  const items = { ...l.items };
+  delete items[id];
+  return { dock, items };
+}
+
+/** Add a widget of `kind` in the first free 2×2 spot, starting on `page`. */
+export function addWidget(l: Layout, kind: string, g: Grid, page = 0): { layout: Layout; id: string } {
+  const id = newWidgetId(kind, Object.keys(l.items));
+  return { id, layout: { ...l, items: { ...l.items, [id]: firstFree(l.items, id, g, page) } } };
+}
+
+/** Remove a widget. Apps can't be removed from the home screen. */
+export function removeWidget(l: Layout, id: string): Layout {
+  if (!isWidget(id) || !(id in l.items)) return l;
+  const items = { ...l.items };
+  delete items[id];
+  return { ...l, items };
+}
+
+/** Renumber pages so there are no empty ones in between. */
+export function compactPages(l: Layout): Layout {
+  const used = [...new Set(Object.values(l.items).map((c) => c.page))].sort((a, b) => a - b);
+  if (used.every((p, i) => p === i)) return l;
+  const map = new Map(used.map((p, i) => [p, i]));
+  return { ...l, items: Object.fromEntries(Object.entries(l.items).map(([id, c]) => [id, { ...c, page: map.get(c.page) ?? 0 }])) };
 }

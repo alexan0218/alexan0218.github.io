@@ -14,8 +14,6 @@
 .about-list span { color: var(--mut); font-size: 13.5px; }
 .about-list p { margin: 0; font-size: 14px; color: var(--mut); }
 .about-list time { font-size: 13px; color: var(--dim); white-space: nowrap; }
-.about-note { color: var(--mut) !important; }
-.inline-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 @container (max-width: 640px) {
   .about { padding: 18px 20px 40px; }

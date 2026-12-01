@@ -9,14 +9,6 @@ export const SNAPSHOTS = [
   { label: 'Gallery', path: '/legacy/portfolio.html' },
   { label: 'Project 1', path: '/legacy/project1.html' },
   { label: 'Project 2', path: '/legacy/project2.html' },
-  { label: 'Blog', path: '/legacy/blog.html' },
-  { label: 'Blog post', path: '/legacy/single-blog.html' },
-  { label: 'Resume (PDF)', path: '/legacy/files/Alex_Resume_20190213.pdf' },
-  { label: 'CS 5306 study, page 1', path: '/legacy/blurred_text_page_1.html' },
-  { label: 'CS 5306 study, page 2', path: '/legacy/blurred_text_page_2.html' },
-  { label: 'CS 5306 study, page 3', path: '/legacy/blurred_text_page_3.html' },
-  { label: 'CS 5306 study, page 4', path: '/legacy/blurred_text_page_4.html' },
-  { label: 'CS 5306 study, page 5', path: '/legacy/blurred_text_page_5.html' },
 ];
 
 const HOME = SNAPSHOTS[0].path;
@@ -42,9 +34,11 @@ export default function TimeMachine({ windowId, args }: AppProps) {
   const current = stack.list[stack.i];
   const [address, setAddress] = useState(current);
   const [nonce, setNonce] = useState(0);
+  // The side panel shows each old site as a heading; its pages start collapsed under it.
+  const [listOpen, setListOpen] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
 
-  // Opened again with a new path (e.g. from About → Resume, or the Terminal).
+  // Opened again with a new path (a deep link, or an old URL redirected by 404.html).
   useEffect(() => {
     const p = normalizeLegacy(args.path ?? HOME);
     setStack((s) => (s.list[s.i] === p ? s : { list: [...s.list.slice(0, s.i + 1), p], i: s.i + 1 }));
@@ -78,13 +72,26 @@ export default function TimeMachine({ windowId, args }: AppProps) {
 
   return (
     <div className="tm">
-      <nav className="tm-snaps" aria-label="Pages from 2019">
-        <h2>anjihaialex.com, 2019</h2>
-        {SNAPSHOTS.map((s) => (
-          <button key={s.path} aria-current={s.path === current ? 'page' : undefined} onClick={() => go(s.path)}>
-            {s.label}
-          </button>
-        ))}
+      <nav className="tm-snaps" aria-label="Old sites">
+        <button
+          type="button"
+          className="tm-section"
+          aria-expanded={listOpen}
+          aria-controls={`tm-pages-${windowId}`}
+          onClick={() => setListOpen((o) => !o)}
+        >
+          <Icon name="forward" size={13} weight={2.4} className="tm-chevron" />
+          The 2019 site
+        </button>
+        {listOpen && (
+          <div className="tm-pages" id={`tm-pages-${windowId}`} role="group" aria-label="The 2019 site">
+            {SNAPSHOTS.map((s) => (
+              <button key={s.path} aria-current={s.path === current ? 'page' : undefined} onClick={() => go(s.path)}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+        )}
       </nav>
       <div className="tm-browser">
         <form className="tm-bar" onSubmit={submit}>

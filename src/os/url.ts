@@ -1,7 +1,7 @@
 import { findApp } from './registry';
 import type { AppArgs } from './types';
 
-/** `?open=timemachine&path=/legacy/blog.html` → { appId, args } */
+/** `?open=timemachine&path=/legacy/project1.html` → { appId, args } */
 export function parseDeepLink(search = location.search): { appId: string; args: AppArgs } | null {
   const q = new URLSearchParams(search);
   const open = q.get('open');

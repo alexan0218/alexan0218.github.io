@@ -1,12 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { apps } from './os/registry';
+import { Notice } from './os/shell/Notice';
 import { Springboard } from './os/shell/Springboard';
 import { StatusBar } from './os/shell/StatusBar';
+import { HomeEdge, Switcher } from './os/shell/Switcher';
 import { Wallpaper } from './os/shell/Wallpaper';
 import { ACCENTS, useSystem } from './os/store/system';
 import { topWindow, useWindows } from './os/store/windows';
 import { parseDeepLink, syncUrl } from './os/url';
+import { useMemoryManager } from './os/useMemoryManager';
 import { useViewport } from './os/useViewport';
 import { WindowLayer } from './os/windows/WindowLayer';
 
@@ -36,16 +39,24 @@ export function App() {
   }, []);
 
   useEffect(() => syncUrl(top?.appId, top?.args), [top?.appId, top?.args]);
+  useMemoryManager(phone);
 
   const stopEditing = () => useSystem.getState().set({ editing: false });
+  const [gallery, setGallery] = useState(false);
+  useEffect(() => {
+    if (!editing) setGallery(false);
+  }, [editing]);
 
   return (
     <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
       <div className={phone ? 'phone' : ff}>
         <Wallpaper onClick={editing ? stopEditing : undefined} />
-        <Springboard />
+        <Springboard gallery={gallery} onCloseGallery={() => setGallery(false)} />
+        <HomeEdge />
         <WindowLayer phone={phone} />
-        <StatusBar onDone={stopEditing} />
+        <Switcher phone={phone} />
+        <StatusBar onDone={stopEditing} onAddWidget={() => setGallery(true)} />
+        <Notice />
         {apps.map((a) => a.service && <a.service key={a.id} />)}
       </div>
     </MotionConfig>

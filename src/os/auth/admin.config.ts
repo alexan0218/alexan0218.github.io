@@ -3,7 +3,7 @@
  *
  * To add a device: open the site on that device, open Terminal, tap "Set up a passkey on this device",
  * then paste the snippet it shows into this list and push. A passkey only works on the domain it was
- * created on (`rpId`), so create one on anjihaialex.com for the live site.
+ * created on (`rpId`), so create one on alexan0218.github.io for the live site.
  *
  * These are PUBLIC keys: committing them is safe.
  */

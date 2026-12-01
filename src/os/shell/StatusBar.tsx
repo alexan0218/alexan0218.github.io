@@ -2,7 +2,7 @@ import { Icon } from '../icons';
 import { isAdmin, useSystem } from '../store/system';
 import { fmtDate, fmtTime, useNow } from '../useNow';
 
-export function StatusBar({ onDone }: { onDone: () => void }) {
+export function StatusBar({ onDone, onAddWidget }: { onDone: () => void; onAddWidget: () => void }) {
   const now = useNow(1000);
   const editing = useSystem((s) => s.editing);
   const admin = useSystem(isAdmin);
@@ -20,12 +20,16 @@ export function StatusBar({ onDone }: { onDone: () => void }) {
             admin
           </button>
         )}
-        {editing ? (
-          <button className="done-btn" onClick={onDone}>
-            Done
-          </button>
-        ) : (
-          <Icon name="wifi" size={17} />
+        {editing && (
+          <>
+            <button className="add-widget-btn" onClick={onAddWidget}>
+              <Icon name="plus" size={13} weight={2.6} />
+              Widget
+            </button>
+            <button className="done-btn" onClick={onDone}>
+              Done
+            </button>
+          </>
         )}
       </div>
     </header>

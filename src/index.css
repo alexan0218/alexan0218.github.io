@@ -54,6 +54,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .statusbar > * { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
 .statusbar .admin { color: var(--accent); display: inline-flex; gap: 5px; align-items: center; font-size: 12.5px; }
+.add-widget-btn {
+  display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 13px; padding: 4px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.22); text-shadow: none; backdrop-filter: blur(12px);
+}
 .done-btn {
   background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 13px;
   padding: 4px 14px; border-radius: 999px; text-shadow: none; box-shadow: 0 4px 14px rgba(0,0,0,.3);
@@ -101,6 +105,35 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .widget { border-radius: 26px; padding: 20px; width: 100%; height: 100%; overflow: hidden; position: relative; }
 .phone .widget { border-radius: 22px; padding: 16px; }
+.tile-wrap { position: relative; }
+
+/* where a dragged item will land */
+.drop-slot { display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
+.drop-slot::after {
+  content: ""; width: var(--tile); height: var(--tile); border-radius: 27%;
+  background: rgba(255, 255, 255, 0.12); border: 1.5px dashed rgba(255, 255, 255, 0.45);
+}
+.drop-slot.wide { padding: 0 8px 16px; }
+.drop-slot.wide::after { width: 100%; height: 100%; border-radius: 26px; }
+
+/* jiggle-mode controls */
+.widget-remove {
+  position: absolute; left: -7px; top: -7px; z-index: 2; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; background: rgba(70, 66, 74, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.widget-gallery-backdrop { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; padding: 16px; background: rgba(8, 6, 12, 0.45); }
+.widget-gallery { width: min(560px, 100%); max-height: min(80vh, 720px); overflow: auto; border-radius: 26px; padding: 18px 20px 22px; }
+.widget-gallery header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.widget-gallery h2 { font-size: 18px; font-weight: 600; margin: 0; }
+.wg-close { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.12); }
+.wg-list { display: grid; gap: 14px; }
+.wg-item { display: grid; grid-template-columns: 168px 1fr auto; gap: 16px; align-items: center; padding: 10px; border-radius: 20px; background: rgba(255, 255, 255, 0.05); }
+.wg-preview { width: 168px; height: 168px; pointer-events: none; }
+.wg-text { display: grid; gap: 4px; }
+.wg-text small { color: var(--mut); font-size: 13px; }
+.phone .wg-item { grid-template-columns: 1fr auto; }
+.phone .wg-preview { grid-column: 1 / -1; width: 100%; height: 150px; }
 
 /* jiggle */
 @keyframes jiggle {
@@ -119,13 +152,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- dock ---------- */
 .dock {
-  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 8000;
+  /* Centered without a transform: the drag library measures drop zones ignoring transforms. */
+  position: fixed; left: 0; right: 0; margin-inline: auto; width: fit-content; bottom: 18px; z-index: 8000;
   display: flex; align-items: center; gap: 14px; padding: 11px; border-radius: 30px; min-height: 86px; min-width: 86px;
   transition: transform .3s, opacity .3s;
 }
-.dock.autohide { transform: translate(-50%, 140%); opacity: 0; }
-.dock-reveal { position: fixed; left: 0; right: 0; bottom: 0; height: 10px; z-index: 7999; }
-.dock-reveal:hover + .dock.autohide, .dock.autohide:hover { transform: translateX(-50%); opacity: 1; }
+.dock.autohide { transform: translateY(140%); opacity: 0; }
 .dock .sep { width: 1px; align-self: stretch; margin: 8px 2px; background: rgba(255, 255, 255, 0.22); }
 .phone .dock { bottom: 12px; gap: 18px; padding: 12px 16px; }
 .dock.over { box-shadow: 0 0 0 2px var(--accent), 0 20px 60px rgba(0,0,0,.3); }
@@ -140,31 +172,79 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .win.solid { background: rgba(14, 12, 18, 0.9); }
 .win.inactive { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35), var(--hi); }
-.win.fullscreen { border-radius: 0; border: 0; }
 .titlebar {
   height: 42px; flex: 0 0 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
   background: rgba(255, 255, 255, 0.04); border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   font-size: 13px; font-weight: 500; color: var(--mut); user-select: none; -webkit-user-select: none; touch-action: none;
-  cursor: default;
+  cursor: default; position: relative;
 }
 .titlebar .title { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; white-space: nowrap; }
-.ctl { display: flex; gap: 6px; position: relative; z-index: 1; }
-.ctl button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.09); color: var(--txt); }
-.ctl button:hover { background: rgba(255, 255, 255, 0.18); }
-.ctl button.close:hover { background: #ff5f57; color: #2a0b0a; }
 .win-body { flex: 1; min-height: 0; position: relative; overflow: auto; container-type: inline-size; }
 .resize { position: absolute; z-index: 2; touch-action: none; }
 .resize.se { right: 0; bottom: 0; width: 22px; height: 22px; cursor: nwse-resize; }
 .resize.e { right: 0; top: 42px; bottom: 22px; width: 8px; cursor: ew-resize; }
 .resize.s { bottom: 0; left: 0; right: 22px; height: 8px; cursor: ns-resize; }
-.resize.se::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 8px; height: 8px; border-right: 2px solid rgba(255,255,255,.3); border-bottom: 2px solid rgba(255,255,255,.3); border-radius: 0 0 4px 0; }
 
 /* phone: apps are always full screen */
-.phone .win { background: rgba(14, 12, 18, calc(var(--glass-a) + 0.42)); inset: 0 !important; width: auto !important; height: auto !important; border-radius: 0; border: 0; padding-top: 46px; }
+.phone .win { background: rgba(14, 12, 18, calc(var(--glass-a) + 0.42)); border-radius: 0; border: 0; padding-top: 46px; }
 .phone .win-body { padding-bottom: 22px; }
 .phone .titlebar { background: transparent; border-bottom-color: rgba(255,255,255,.06); }
-.home-indicator { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; display: grid; place-items: center; touch-action: none; z-index: 3; }
-.home-indicator i { width: 134px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.75); }
+
+/* window gestures: bottom bar (hidden; shows on mouse hover), pull-up feedback, maximized */
+.win { translate: 0 calc(var(--pull, 0) * -1px); scale: calc(1 - min(var(--pull, 0) / 900, 0.28)); transition: translate .28s cubic-bezier(.2,.8,.2,1), scale .28s cubic-bezier(.2,.8,.2,1), border-radius .25s; }
+.win.pulling { transition: none; }
+.win.maximized { border-radius: 16px; }
+.win-grabber {
+  position: absolute; left: 0; right: 0; margin-inline: auto; bottom: 0; width: min(240px, 50%); height: 18px; z-index: 3;
+  display: grid; place-items: center; touch-action: none; cursor: grab;
+}
+.win-grabber i { width: 120px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.75); box-shadow: 0 1px 4px rgba(0,0,0,.4); opacity: 0; transition: opacity .18s; }
+@media (hover: hover) and (pointer: fine) {
+  .win-grabber:hover i, .win.pulling .win-grabber i { opacity: 1; }
+}
+.home-edge { position: fixed; left: 0; right: 0; bottom: 0; height: 14px; z-index: 60; touch-action: none; }
+/* Desktop: a bar along the bottom edge, shown on hover. Click it or drag it up for the app switcher. */
+.home-edge.fine { z-index: 150; height: 16px; display: grid; place-items: end center; cursor: pointer; }
+.home-edge i { width: 140px; height: 5px; margin-bottom: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.8); box-shadow: 0 1px 4px rgba(0,0,0,.45); opacity: 0; transition: opacity .18s; pointer-events: none; }
+.home-edge.fine:hover i { opacity: 1; }
+
+/* app switcher: the cards are the live windows (.win.card); this is the backdrop, labels and hint */
+.switcher { position: fixed; inset: 0; z-index: 8500; background: rgba(8, 6, 12, 0.5); backdrop-filter: blur(20px) saturate(1.2); -webkit-backdrop-filter: blur(20px) saturate(1.2); }
+.sw-label { position: fixed; display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; pointer-events: none; text-shadow: 0 1px 6px rgba(0,0,0,.6); transition: translate .28s cubic-bezier(.2,.8,.2,1); }
+.sw-label .app-icon { border-radius: 8px; }
+.switcher-hint, .switcher-empty { position: fixed; left: 0; right: 0; bottom: 34px; text-align: center; color: var(--mut); font-size: 13px; margin: 0; pointer-events: none; }
+.switcher-empty { top: 50%; bottom: auto; font-size: 15px; }
+/* Cards skip the glass blur: re-blurring what's behind a moving card every frame makes the flick stutter. */
+.win.card { scale: none; border-radius: 26px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); cursor: grab; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgb(20, 18, 25); will-change: transform, translate; }
+.win.card.lifting, .sw-label.lifting { transition: none; }
+.phone .win.card { border-radius: 40px; }
+.card-hit { position: absolute; inset: 0; z-index: 20; touch-action: none; }
+.card-hit:active { cursor: grabbing; }
+.win-close {
+  position: absolute; left: 12px; top: 50%; translate: 0 -50%; width: 22px; height: 22px; border-radius: 50%; z-index: 1;
+  display: grid; place-items: center; color: var(--txt); background: rgba(255, 255, 255, 0.1); transition: background .15s, color .15s;
+}
+.win-close:hover { background: #ff5f57; color: #2a0b0a; }
+
+/* system notice */
+.notice-layer { position: fixed; top: calc(var(--status-h) + 8px); left: 0; right: 0; display: flex; justify-content: center; z-index: 9100; pointer-events: none; }
+.notice-pill { padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 500; }
+
+/* memory widget */
+.mem-widget { display: flex; flex-direction: column; gap: 8px; }
+.mem-widget > * { flex-shrink: 0; }
+.mem-head { display: flex; justify-content: space-between; align-items: baseline; color: var(--mut); font-size: 13px; font-weight: 500; }
+.mem-head b { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; color: var(--txt); }
+.mem-head b.hot { color: #ff7a6b; }
+.mem-bar { position: relative; display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, 0.1); }
+.mem-bar i { height: 100%; background: var(--accent); border-right: 1px solid rgba(0, 0, 0, 0.35); }
+.mem-limit { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.85); }
+.mem-sub { font-size: 12.5px; color: var(--mut); }
+.mem-list { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.mem-list li { display: flex; justify-content: space-between; color: var(--mut); }
+.mem-list b { color: var(--txt); font-weight: 500; }
+.mem-foot { margin-top: auto; font-size: 11.5px; color: var(--dim); }
+.phone .mem-head b { font-size: 26px; }
 
 .loading { display: grid; place-items: center; height: 100%; color: var(--mut); font-size: 14px; }
 

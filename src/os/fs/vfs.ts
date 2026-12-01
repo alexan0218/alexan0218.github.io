@@ -51,7 +51,7 @@ export function seedHome(): DirNode {
     type: 'dir',
     mtime: now,
     children: {
-      'README.md': file('# ~/\n\nYour files live here, in this browser only.\nTry: ls /legacy, cat todo.txt, open tomato\n'),
+      'README.md': file('# ~/\n\nYour files live here, in this browser only.\nTry: ls /legacy, cat todo.txt\n'),
       'todo.txt': file('- ship the new site\n- write the snowboard post\n- add a Photos app\n'),
       notes: { type: 'dir', mtime: now, children: { 'ideas.md': file('# Ideas\n\n- Photos app from the old albums\n- AI assistant (later)\n') } },
     },

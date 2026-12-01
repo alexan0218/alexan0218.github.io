@@ -2,6 +2,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useWindowVisible } from '@/os/windows/visibility';
 import * as THREE from 'three';
 import type { Growth, Session } from '../model';
 import { Jar, type HarvestJob } from './Jar';
@@ -83,6 +84,8 @@ export interface SceneProps {
 }
 
 export function Scene({ aspect, insets, showVine, fruit, jarSessions, harvest, interactive, tilt, onHarvested, onInteract }: SceneProps) {
+  // Pause rendering and physics while the window is in the background.
+  const visible = useWindowVisible();
   const layout = useMemo(() => layoutFor(aspect, showVine), [aspect, showVine]);
   const job = useMemo<HarvestJob | null>(() => {
     if (!harvest) return null;
@@ -94,7 +97,7 @@ export function Scene({ aspect, insets, showVine, fruit, jarSessions, harvest, i
   const [flying, setFlying] = useState<string | null>(null);
 
   return (
-    <Canvas shadows dpr={[1, 1.5]} camera={{ fov: 32, near: 0.1, far: 50, position: [0, 1.5, 7] }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+    <Canvas frameloop={visible ? 'always' : 'never'} shadows dpr={[1, 1.5]} camera={{ fov: 32, near: 0.1, far: 50, position: [0, 1.5, 7] }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
       <CameraRig layout={layout} insets={insets} />
       <Lights />
       <Suspense fallback={null}>

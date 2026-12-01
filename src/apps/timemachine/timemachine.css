@@ -1,6 +1,9 @@
 .tm { display: grid; grid-template-columns: 210px 1fr; height: 100%; }
 .tm-snaps { border-right: 1px solid rgba(255, 255, 255, 0.09); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow: auto; }
-.tm-snaps h2 { font-size: 12.5px; font-weight: 500; color: var(--dim); margin: 4px 8px 8px; }
+.tm-snaps .tm-section { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--txt); }
+.tm-chevron { transition: transform .18s; color: var(--mut); }
+.tm-section[aria-expanded="true"] .tm-chevron { transform: rotate(90deg); }
+.tm-pages { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; }
 .tm-snaps button { text-align: left; padding: 7px 10px; border-radius: 9px; font-size: 13.5px; color: var(--mut); }
 .tm-snaps button:hover { background: rgba(255, 255, 255, 0.06); color: var(--txt); }
 .tm-snaps button[aria-current="page"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }

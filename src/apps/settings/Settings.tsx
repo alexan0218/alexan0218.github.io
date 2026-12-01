@@ -1,18 +1,12 @@
 import { useState } from 'react';
 import { useLayout } from '@/os/layout/store';
 import { ACCENTS, WALLPAPERS, useSystem } from '@/os/store/system';
-import { resetFs } from '@/os/fs/vfs';
 import './settings.css';
 
 export default function Settings() {
   const s = useSystem();
   const resetLayout = useLayout((l) => l.reset);
   const [notice, setNotice] = useState<string | null>(null);
-
-  const eraseFiles = async () => {
-    await resetFs();
-    setNotice('Your files in /home were reset.');
-  };
 
   return (
     <div className="settings">
@@ -59,10 +53,9 @@ export default function Settings() {
         <h2 id="s-reset">Reset</h2>
         <div className="row">
           <button className="btn" onClick={() => { resetLayout(); setNotice('Home screen layout reset.'); }}>Reset home screen layout</button>
-          <button className="btn" onClick={eraseFiles}>Reset my files</button>
         </div>
         {notice && <p className="notice" role="status">{notice}</p>}
-        <p className="fine">Settings, layout, files and focus jars are stored only in this browser.</p>
+        <p className="fine">Settings and the home screen layout are stored only in this browser.</p>
       </section>
     </div>
   );

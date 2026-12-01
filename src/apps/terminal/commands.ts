@@ -1,6 +1,4 @@
-import { apps, findApp } from '@/os/registry';
 import { ACCENTS, WALLPAPERS, useSystem } from '@/os/store/system';
-import { useWindows } from '@/os/store/windows';
 import { allowedKeys } from '@/os/auth/passkey';
 import type { Vfs, Stat } from '@/os/fs/vfs';
 import { basename, HOME, pretty, resolvePath } from '@/os/fs/path';
@@ -157,35 +155,6 @@ export const COMMANDS: Command[] = [
       await walk(root, '');
       if (count > 400) lines.push('… (truncated)');
       ctx.out(lines.join('\n'));
-    },
-  },
-  {
-    name: 'open',
-    usage: 'open <app | /legacy/path>',
-    summary: 'Open an app, or an old page in Time Machine.',
-    async run(args, ctx) {
-      need(args, 1, this.usage);
-      const target = args.join(' ');
-      const app = findApp(target);
-      if (app) {
-        useWindows.getState().open(app.id);
-        return;
-      }
-      const p = abs(ctx, target);
-      if (p.startsWith('/legacy/') && (await ctx.fs.stat(p))?.type === 'file') {
-        useWindows.getState().open('timemachine', { path: p });
-        return;
-      }
-      throw new Error(`open: no app or old page called "${target}". Try: apps`);
-    },
-  },
-  {
-    name: 'apps',
-    usage: 'apps',
-    summary: 'List installed apps.',
-    run(_a, ctx) {
-      const w = Math.max(...apps.map((a) => a.id.length)) + 2;
-      ctx.out(apps.map((a) => `${a.id.padEnd(w)}${a.description}${a.requiresAdmin ? ' (admin)' : ''}`).join('\n'));
     },
   },
   { name: 'whoami', usage: 'whoami', summary: 'Print the current user.', run: (_a, ctx) => ctx.out('alex (admin)') },

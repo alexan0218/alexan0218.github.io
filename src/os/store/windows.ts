@@ -13,8 +13,10 @@ export interface WinState {
   w: number;
   h: number;
   z: number;
+  /** Sent to the background: still open, but not shown. */
   minimized: boolean;
-  fullscreen: boolean;
+  /** Filling the space between the status bar and the dock. x/y/w/h keep the size to restore to. */
+  maximized: boolean;
 }
 
 interface WindowsState {
@@ -26,7 +28,9 @@ interface WindowsState {
   close: (id: string) => void;
   focus: (id: string) => void;
   minimize: (id: string) => void;
-  toggleFullscreen: (id: string) => void;
+  toggleMaximize: (id: string) => void;
+  /** Leave the maximized state with these bounds (used when a maximized window is dragged or resized). */
+  restoreTo: (id: string, b: Pick<WinState, 'x' | 'y' | 'w' | 'h'>) => void;
   setBounds: (id: string, b: Partial<Pick<WinState, 'x' | 'y' | 'w' | 'h'>>) => void;
   setArgs: (id: string, args: AppArgs) => void;
   minimizeAll: () => void;
@@ -34,6 +38,13 @@ interface WindowsState {
 
 export const STATUS_H = 34;
 const DOCK_RESERVE = 110;
+
+/** Bounds of a maximized window: the whole screen between the status bar and the dock. */
+export function maxBounds() {
+  const vw = typeof window === 'undefined' ? 1440 : window.innerWidth;
+  const vh = typeof window === 'undefined' ? 900 : window.innerHeight;
+  return { x: 10, y: STATUS_H + 6, w: vw - 20, h: vh - STATUS_H - 6 - DOCK_RESERVE };
+}
 
 let seq = 0;
 const newId = (appId: string) => `${appId}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
@@ -77,7 +88,7 @@ export const useWindows = create<WindowsState>()(
           }
         }
         const id = newId(appId);
-        const win: WinState = { id, appId, args, z, minimized: false, fullscreen: false, ...initialBounds(appId, windows.length) };
+        const win: WinState = { id, appId, args, z, minimized: false, maximized: false, ...initialBounds(appId, windows.length) };
         set({ zTop: z, recent, windows: [...windows, win] });
         return id;
       },
@@ -90,8 +101,8 @@ export const useWindows = create<WindowsState>()(
       },
       minimize: (id) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, minimized: true } : w)) }),
       minimizeAll: () => set({ windows: get().windows.map((w) => ({ ...w, minimized: true })) }),
-      toggleFullscreen: (id) =>
-        set({ windows: get().windows.map((w) => (w.id === id ? { ...w, fullscreen: !w.fullscreen } : w)) }),
+      toggleMaximize: (id) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, maximized: !w.maximized } : w)) }),
+      restoreTo: (id, b) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, ...b, maximized: false } : w)) }),
       setBounds: (id, b) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, ...b } : w)) }),
       setArgs: (id, args) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, args } : w)) }),
     }),
@@ -104,7 +115,10 @@ export const useWindows = create<WindowsState>()(
         return {
           ...current,
           ...p,
-          windows: (p?.windows ?? []).filter((w) => getApp(w.appId)),
+          // Older visits stored `fullscreen` instead of `maximized`.
+          windows: (p?.windows ?? [])
+            .filter((w) => getApp(w.appId))
+            .map((w) => ({ ...w, maximized: !!(w.maximized ?? (w as { fullscreen?: boolean }).fullscreen) })),
         };
       },
       partialize: (s) => ({ windows: s.windows, zTop: s.zTop, recent: s.recent }),

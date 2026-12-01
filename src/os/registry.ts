@@ -13,7 +13,7 @@ export function getApp(id: string): AppManifest | undefined {
   return byId.get(id);
 }
 
-/** Resolve a loose name typed in the Terminal ("time machine", "TimeMachine", "tomato"). */
+/** Resolve a loose app name from a deep link (`?open=time-machine`, `?open=TimeMachine`, `?open=tomato`). */
 export function findApp(query: string): AppManifest | undefined {
   const q = query.toLowerCase().replace(/[\s_-]/g, '');
   return apps.find((a) => a.id === q || a.name.toLowerCase().replace(/[\s_-]/g, '') === q);
