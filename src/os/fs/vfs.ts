@@ -273,7 +273,3 @@ export async function getFs(): Promise<Vfs> {
   await instance.init();
   return instance;
 }
-
-export async function resetFs() {
-  await (await getFs()).reset();
-}

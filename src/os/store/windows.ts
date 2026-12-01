@@ -33,7 +33,6 @@ interface WindowsState {
   restoreTo: (id: string, b: Pick<WinState, 'x' | 'y' | 'w' | 'h'>) => void;
   setBounds: (id: string, b: Partial<Pick<WinState, 'x' | 'y' | 'w' | 'h'>>) => void;
   setArgs: (id: string, args: AppArgs) => void;
-  minimizeAll: () => void;
 }
 
 export const STATUS_H = 34;
@@ -100,7 +99,6 @@ export const useWindows = create<WindowsState>()(
         set({ zTop: zTop + 1, windows: windows.map((w) => (w.id === id ? { ...w, z: zTop + 1, minimized: false } : w)) });
       },
       minimize: (id) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, minimized: true } : w)) }),
-      minimizeAll: () => set({ windows: get().windows.map((w) => ({ ...w, minimized: true })) }),
       toggleMaximize: (id) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, maximized: !w.maximized } : w)) }),
       restoreTo: (id, b) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, ...b, maximized: false } : w)) }),
       setBounds: (id, b) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, ...b } : w)) }),

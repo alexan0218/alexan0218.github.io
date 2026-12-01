@@ -1,3 +1,4 @@
+import { widgetKind } from '../layout/model';
 import { LIMIT, SYSTEM_MB, usage } from '../memory';
 import { getApp } from '../registry';
 import { useWindows } from '../store/windows';
@@ -92,7 +93,7 @@ export function MemoryWidget({ compact }: { compact: boolean }) {
 
 /** Render a widget instance ("w:clock", "w:clock#2", …) by its kind. */
 export function renderWidget(id: string, compact: boolean) {
-  const kind = id.split('#')[0];
+  const kind = widgetKind(id);
   if (kind === 'w:clock') return <ClockWidget compact={compact} />;
   if (kind === 'w:music') return <MusicWidget compact={compact} />;
   if (kind === 'w:memory') return <MemoryWidget compact={compact} />;

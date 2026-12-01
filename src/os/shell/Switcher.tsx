@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, type PointerEvent as RPointerEvent } from 'react';
+import { capturePointer, movedPast } from '../gestures';
 import { getApp } from '../registry';
 import { useSystem } from '../store/system';
 import { useUi } from '../store/ui';
@@ -88,20 +89,15 @@ export function HomeEdge() {
   if (!hasWindows) return null;
   const down = (e: RPointerEvent) => {
     if (e.button !== 0) return;
-    try {
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    } catch {
-      /* synthetic pointer */
-    }
+    capturePointer(e);
     start.current = { y: e.clientY, x: e.clientX };
   };
   const up = (e: RPointerEvent) => {
     const s = start.current;
     start.current = null;
     if (!s) return;
-    const dy = s.y - e.clientY;
-    const click = fine && Math.hypot(e.clientX - s.x, dy) < 6;
-    if (dy > 40 || click) setSwitcher(true);
+    const click = fine && !movedPast(s, e, 6);
+    if (s.y - e.clientY > 40 || click) setSwitcher(true);
   };
   return (
     <div

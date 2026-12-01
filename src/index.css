@@ -12,7 +12,6 @@
   --edge: rgba(255, 255, 255, 0.16);
   --hi: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --blur: blur(22px) saturate(1.7);
-  --status-h: 34px;
   --font: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
   color-scheme: dark;
@@ -143,7 +142,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .editing .jiggle { animation: jiggle var(--jd, .28s) ease-in-out var(--jdl, 0s) infinite; }
 .editing.reduce .jiggle { animation: none; outline: 1.5px dashed rgba(255,255,255,.4); outline-offset: 4px; border-radius: 24px; }
-.dragging-source { opacity: .25; }
 .drag-overlay { transform: scale(1.12); filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); cursor: grabbing; }
 .edge-zone { position: fixed; top: 0; bottom: 0; width: 44px; z-index: 50; pointer-events: none; transition: background .2s; }
 .edge-zone.left { left: 0; } .edge-zone.right { right: 0; }

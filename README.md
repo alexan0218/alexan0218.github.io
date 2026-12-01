@@ -49,8 +49,7 @@ Modeled on iPadOS. "Desktop" below means a mouse or trackpad; touch screens use 
 
 | Do this | What happens |
 |---|---|
-| Long-press an app icon or widget | Jiggle mode. Drag items to any grid cell (cells can stay empty), into or out of the dock, or to another page. **+ Widget** adds a widget; **−** on a widget removes it. **Done**, Esc or a tap on empty space ends it. |
-| Drag an icon with a mouse | Moves it right away, without jiggle mode. |
+| Long-press an app icon or widget | Jiggle mode; items can only be moved in it. Drag items to any grid cell (cells can stay empty), into or out of the dock, or to another page. **+ Widget** adds a widget; **−** on a widget removes it. **Done**, Esc or a tap on empty space ends it. |
 | Double-tap (or double-click) a window's top bar | Maximize between the status bar and the dock, animated. Again to restore. Dragging or resizing a maximized window restores it. |
 | **×** in a window's top bar (desktop only) | Quits the app. |
 | Drag a window's bottom bar up | Sends the app to the background. The bar is invisible; with a mouse it shows on hover. |

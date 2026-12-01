@@ -18,4 +18,12 @@ export interface AdminPasskey {
   label?: string;
 }
 
-export const ADMIN_PASSKEYS: AdminPasskey[] = [];
+export const ADMIN_PASSKEYS: AdminPasskey[] = [
+  {
+    id: 'caOO1PHHNW9h5Ssuj-kmQg',
+    publicKey: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEK18RZT__5xlS03vFZu4yqsi_F9GYuH8Avd0ICeCaLoHAAEc7Y3aTzkwbFcdk5m_gcxnGLfBD0gkVJsJ78agLVQ',
+    alg: -7,
+    rpId: 'alexan0218.github.io',
+    label: 'MacIntel',
+  },
+];
