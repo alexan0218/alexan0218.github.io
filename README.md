@@ -35,13 +35,28 @@ Manifest fields: `id`, `name`, `icon` (see `src/os/icons.tsx`), `description`, `
 | App | What it does |
 |---|---|
 | About | Bio, experience, education, resume PDF (`public/files/`), LinkedIn and GitHub |
-| Tomato | Focus timer. A tomato grows on the vine while you focus; when you stop, it squeezes through the neck of a corked glass jar. One jar per day; past jars live on the shelf. |
+| Tomato | Focus timer, 5 to 90 minutes set on minute and second wheels. A tomato grows on the vine while you focus (blossom for the first fifth, then fruit that ripens by the end); when you stop, it squeezes through the neck of a corked glass jar. Drag the jar to shake it. One jar per day; past jars live on the shelf, and the log lists every session (delete with undo). |
 | Time Machine | The 2019 site, kept under `public/legacy/`. Old URLs (e.g. `/portfolio.html`) redirect here via `public/404.html`. |
 | Terminal | Admin only. Commands over a virtual file system (`~` is writable and saved in the browser; `/legacy` and `/system` are read-only). |
 | Settings | Wallpaper, accent color, glass, reduced motion, home screen reset |
 
-Dev-only URL parameters for the Tomato app: `?clock=60x` speeds up time, `?slowmo=8` slows the harvest
-animation, `?debug=1` exposes `window.__tomatoJar.bodies()` for tests.
+**Tomato only runs in front.** Sending it to the background or closing it (×, the switcher, the memory
+manager) ends the session and logs the focus so far; under a minute is dropped, and a session that ends during
+the blossom is logged without a tomato. A hidden browser tab or a locked screen doesn't count (alexOS didn't
+move Tomato away), so the timer keeps going. If the page itself closes, the session ends where the app last
+checked in, the next time the site loads.
+
+**Tomato debug mode:** `?debug=1`, or tap the tomato above the timer five times. It shows a clock speed
+(1×–300×), **+1 min** and **Finish**. `?clock=60x` starts at that speed; `?slowmo=8` slows the harvest
+animation; `?debug=1` also exposes `window.__tomatoJar.bodies()`.
+
+**Tomato's 3D** is generated in code (no model, texture or image files): low-poly geometry in
+`src/apps/tomato/three/lowpoly.ts`, materials, canvas textures and the glass environment in `materials.ts`, the
+color grade in `grade.ts`. It renders on demand, at half rate while idle and not at all in the background.
+`src/apps/tomato/lab/` is a dev-only harness (not built) that renders the app in a fixed state and compares it
+with a design reference: `index.html?shot=ref|ripening|idle|shelf|parts`, `shoot.mjs` (screenshot via headless
+Chrome), `compare.mjs`, `fit-camera.mjs`, `perf.mjs` and `e2e.mjs` (a scripted run through the foreground
+rules, the debug clock, the harvest, the log and the shelf). They need the dev server on port 5173.
 
 ## Gestures
 

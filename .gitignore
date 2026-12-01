@@ -2,3 +2,6 @@ node_modules
 dist
 .DS_Store
 *.local
+aws-creds
+src/apps/tomato/lab/out/
+src/apps/tomato/lab/reference.png

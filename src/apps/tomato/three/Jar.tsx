@@ -1,15 +1,28 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { ConvexHullCollider, CuboidCollider, CylinderCollider, RigidBody, useBeforePhysicsStep, type RapierRigidBody } from '@react-three/rapier';
+import {
+  ConvexHullCollider,
+  CuboidCollider,
+  CylinderCollider,
+  RigidBody,
+  useBeforePhysicsStep,
+  type CollisionEnterPayload,
+  type RapierRigidBody,
+} from '@react-three/rapier';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { rng, type Session } from '../model';
-import { plop, pop } from '../sound';
-import { corkTexture, JAR, jarGeometry, jarInnerRadius, tomatoHull, topOf } from './geometry';
+import { knock, plop, pop } from '../sound';
+import { corkGeometry, JAR, jarGeometry, jarInnerRadius, tomatoHull } from './lowpoly';
+import { blobMat, corkMat, glassBack, glassFront, useGlassEnvironment } from './materials';
+import { wake } from './pace';
 import { TomatoMesh } from './TomatoMesh';
 
 const CENTER = new THREE.Vector3(0, JAR.center, 0);
 const UP = new THREE.Quaternion();
 const MAX_SPIN = 7; // rad/s, keeps the walls from outrunning the tomatoes
+const CORK_Y = JAR.lipY - 0.18;
+/** Where the first tomatoes in a jar drop (radians from the front). */
+const FRONT = [0.75, -0.8, -1.6, 1.4, 0.1, -2.6, 2.5];
 
 // ---------- colliders ----------
 
@@ -24,11 +37,13 @@ function ringSegments(): Seg[] {
   const segs: Seg[] = [];
   const N = 28;
   const T = 0.045; // half thickness
+  const s0 = JAR.shoulderStart;
+  const step = (JAR.neckY - s0) / 3;
   const rings: [number, number][] = [
-    [JAR.floor, JAR.shoulderStart],
-    [JAR.shoulderStart, JAR.shoulderStart + 0.09],
-    [JAR.shoulderStart + 0.09, JAR.shoulderStart + 0.18],
-    [JAR.shoulderStart + 0.18, JAR.neckY],
+    [JAR.floor, s0],
+    [s0, s0 + step],
+    [s0 + step, s0 + step * 2],
+    [s0 + step * 2, JAR.neckY],
     [JAR.neckY, JAR.lipY],
   ];
   const m = new THREE.Matrix4();
@@ -51,7 +66,7 @@ function ringSegments(): Seg[] {
       const rm = (r0 + r1) / 2 + T;
       m.makeBasis(around, along, out);
       q.setFromRotationMatrix(m);
-      segs.push({ pos: mid.toArray() as Seg['pos'], rot: q.toArray() as Seg['rot'], half: [(Math.PI * rm) / N * 1.25, len / 2 + 0.01, T] });
+      segs.push({ pos: mid.toArray() as Seg['pos'], rot: q.toArray() as Seg['rot'], half: [((Math.PI * rm) / N) * 1.25, len / 2 + 0.01, T] });
     }
   }
   return segs;
@@ -61,56 +76,32 @@ const JarColliders = memo(function JarColliders() {
   const segs = useMemo(ringSegments, []);
   return (
     <>
-      <CylinderCollider args={[0.05, JAR.bodyR]} position={[0, 0.01, 0]} friction={0.9} />
+      <CylinderCollider args={[0.05, JAR.bodyR]} position={[0, JAR.floor - 0.05, 0]} friction={0.9} />
       {segs.map((s, i) => (
         <CuboidCollider key={i} args={s.half} position={s.pos} quaternion={s.rot} friction={0.6} restitution={0.1} />
       ))}
       {/* the cork keeps everything inside */}
-      <CylinderCollider args={[0.09, JAR.neckInner + 0.02]} position={[0, JAR.lipY - 0.04, 0]} />
+      <CylinderCollider args={[0.09, JAR.neckInner + 0.02]} position={[0, JAR.lipY - 0.06, 0]} />
     </>
   );
 });
 
 // ---------- visuals ----------
 
-/** Thin clear glass: mostly see-through, with reflections and brighter, more opaque edges (fresnel). */
-function makeGlass(opacity: number, edge: number) {
-  const m = new THREE.MeshPhysicalMaterial({
-    color: '#ffffff',
-    metalness: 0,
-    roughness: 0.04,
-    transparent: true,
-    opacity,
-    clearcoat: 1,
-    clearcoatRoughness: 0.03,
-    envMapIntensity: 2.2,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  m.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <dithering_fragment>',
-      `#include <dithering_fragment>
-      float fres = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2);
-      gl_FragColor.rgb += vec3(0.75, 0.85, 0.9) * fres * 0.3;
-      gl_FragColor.a = clamp(gl_FragColor.a + fres * ${edge.toFixed(2)}, 0.0, 1.0);`,
-    );
-  };
-  return m;
+/** Faceted glass: inner faces first, then the outer ones over whatever is inside. */
+export function JarGlass() {
+  useGlassEnvironment();
+  const geo = jarGeometry();
+  return (
+    <>
+      <mesh geometry={geo} material={glassBack} renderOrder={1} />
+      <mesh geometry={geo} material={glassFront} renderOrder={3} />
+    </>
+  );
 }
 
-const glassMat = makeGlass(0.08, 0.5);
-
-/** Cheap glass for the shelf, where many jars render at once. */
-export const shelfGlassMat = makeGlass(0.1, 0.45);
-
-let corkMatCache: THREE.MeshStandardMaterial | null = null;
-export const corkMat = () => (corkMatCache ??= new THREE.MeshStandardMaterial({ map: corkTexture(), roughness: 0.95, color: '#d6a56c' }));
-export const corkGeo = new THREE.CylinderGeometry(JAR.neckInner + 0.035, JAR.neckInner - 0.005, 0.2, 32);
-export const jarGeo = jarGeometry();
-
-export function JarGlass({ cheap = false }: { cheap?: boolean }) {
-  return <mesh geometry={jarGeo} material={cheap ? shelfGlassMat : glassMat} renderOrder={2} />;
+export function Cork(props: { position?: [number, number, number] }) {
+  return <mesh geometry={corkGeometry()} material={corkMat} castShadow receiveShadow position={props.position ?? [0, CORK_Y, 0]} />;
 }
 
 // ---------- tomatoes in the jar ----------
@@ -121,12 +112,48 @@ interface Resting {
   vel?: [number, number, number];
 }
 
-const TomatoBody = memo(function TomatoBody({ r, register }: { r: Resting; register: (id: string, b: RapierRigidBody | null) => void }) {
+type Kind = { kind: 'jar' } | { kind: 'fruit'; r: number };
+
+/** The jar's motion, so a knock can tell how hard the glass met a tomato. */
+interface JarMotion {
+  v: THREE.Vector3;
+  w: THREE.Vector3;
+  center: THREE.Vector3;
+}
+
+const TomatoBody = memo(function TomatoBody({ r, register, motion }: { r: Resting; register: (id: string, b: RapierRigidBody | null) => void; motion: JarMotion }) {
   const hull = useMemo(() => tomatoHull(r.session.seed, r.session.radius), [r.session.seed, r.session.radius]);
+  // Dropped upright-ish; a low center of mass (like a real tomato's flat bottom) makes them settle that way,
+  // crowns up, until a shake tumbles them.
   const rot = useMemo(() => {
     const g = rng(r.session.seed ^ 77);
-    return [(g() - 0.5) * 0.8, g() * Math.PI * 2, (g() - 0.5) * 0.8] as [number, number, number];
+    return [(g() - 0.5) * 0.3, g() * Math.PI * 2, (g() - 0.5) * 0.3] as [number, number, number];
   }, [r.session.seed]);
+  const mass = useMemo(() => {
+    const R = r.session.radius;
+    const m = (4 / 3) * Math.PI * R ** 3;
+    const I = 0.4 * m * R * R;
+    return { mass: m, centerOfMass: { x: 0, y: -0.38 * R, z: 0 }, principalAngularInertia: { x: I, y: I, z: I }, angularInertiaLocalFrame: { x: 0, y: 0, z: 0, w: 1 } };
+  }, [r.session.radius]);
+  const onHit = ({ target, other }: CollisionEnterPayload) => {
+    const me = target.rigidBody;
+    const them = other.rigidBody;
+    if (!me || !them) return;
+    const kind = them.userData as Kind | undefined;
+    const p = me.translation();
+    const v = me.linvel();
+    const mine = new THREE.Vector3(v.x, v.y, v.z);
+    if (kind?.kind === 'jar') {
+      // Velocity of the glass where the tomato is.
+      const at = new THREE.Vector3(p.x, p.y, p.z).sub(motion.center);
+      const glass = motion.v.clone().add(motion.w.clone().cross(at));
+      knock('glass', mine.sub(glass).length(), r.session.radius);
+    } else if (kind?.kind === 'fruit' && me.handle < them.handle) {
+      const o = them.linvel();
+      knock('fruit', mine.sub(new THREE.Vector3(o.x, o.y, o.z)).length(), Math.max(r.session.radius, kind.r));
+    }
+    wake(1500);
+  };
   return (
     <RigidBody
       ref={(b) => register(r.session.id, b)}
@@ -134,13 +161,15 @@ const TomatoBody = memo(function TomatoBody({ r, register }: { r: Resting; regis
       position={r.spawn}
       rotation={rot}
       linearVelocity={r.vel}
+      userData={{ kind: 'fruit', r: r.session.radius } satisfies Kind}
+      onCollisionEnter={onHit}
       ccd
       linearDamping={0.15}
-      angularDamping={0.35}
+      angularDamping={0.6}
       canSleep
     >
-      <ConvexHullCollider args={[hull]} density={1} friction={0.85} restitution={0.22} />
-      <TomatoMesh seed={r.session.seed} radius={r.session.radius} ripeness={r.session.ripeness} detail={4} />
+      <ConvexHullCollider args={[hull]} massProperties={mass} friction={0.85} restitution={0.22} />
+      <TomatoMesh seed={r.session.seed} radius={r.session.radius} ripeness={r.session.ripeness} />
     </RigidBody>
   );
 });
@@ -167,8 +196,8 @@ function Harvest({ job, base, pileTop, onLand, onCork, onDone }: { job: HarvestJ
   const popped = useRef(false);
   const R = job.session.radius;
   const start = useMemo(() => job.from.clone().sub(base), [job.from, base]);
-  const above = useMemo(() => new THREE.Vector3(0, JAR.lipY + R * 1.1 + 0.18, 0), [R]);
-  const ctrl = useMemo(() => new THREE.Vector3((start.x + above.x) / 2, Math.max(start.y, above.y) + 0.7, 0.15), [start, above]);
+  const above = useMemo(() => new THREE.Vector3(0, JAR.lipY + R * 1.1 + 0.22, 0), [R]);
+  const ctrl = useMemo(() => new THREE.Vector3((start.x + above.x) / 2, Math.max(start.y, above.y) + 0.35, 0.15), [start, above]);
   const handY = useMemo(() => Math.max(JAR.floor + R + 0.02, Math.min(JAR.shoulderStart - R * 1.05, pileTop + R + 0.05)), [R, pileTop]);
   const FLY = 1.0;
   const DROP = 1.5;
@@ -177,6 +206,7 @@ function Harvest({ job, base, pileTop, onLand, onCork, onDone }: { job: HarvestJ
 
   useFrame(({ clock }, dt) => {
     if (!g.current) return;
+    wake(600);
     t0.current ??= clock.elapsedTime;
     const t = (clock.elapsedTime - t0.current) / slow;
     // cork: pops at 0.15s, returns after the fruit is through
@@ -233,9 +263,7 @@ function Harvest({ job, base, pileTop, onLand, onCork, onDone }: { job: HarvestJ
 
   return (
     <group ref={g} position={start}>
-      <group position={[0, 0, 0]}>
-        <TomatoMesh seed={job.session.seed} radius={R} ripeness={job.session.ripeness} />
-      </group>
+      <TomatoMesh seed={job.session.seed} radius={R} ripeness={job.session.ripeness} />
     </group>
   );
 }
@@ -267,6 +295,7 @@ export function Jar({
 }) {
   const body = useRef<RapierRigidBody>(null);
   const cork = useRef<THREE.Mesh>(null);
+  const shadow = useRef<THREE.Mesh>(null);
   const corkLift = useRef(0);
   const st = useRef({
     q: new THREE.Quaternion(),
@@ -275,7 +304,10 @@ export function Jar({
     offT: new THREE.Vector3(),
     base: base.clone(),
     drag: null as null | { x: number; y: number; q: THREE.Quaternion },
+    prevP: null as THREE.Vector3 | null,
+    prevQ: new THREE.Quaternion(),
   });
+  const motion = useRef<JarMotion>({ v: new THREE.Vector3(), w: new THREE.Vector3(), center: new THREE.Vector3() }).current;
   const bodies = useRef(new Map<string, RapierRigidBody>());
   const register = useMemo(() => (id: string, b: RapierRigidBody | null) => (b ? bodies.current.set(id, b) : bodies.current.delete(id)), []);
 
@@ -291,6 +323,7 @@ export function Jar({
     setResting((cur) => cur.filter((r) => ids.has(r.session.id) || r.session.id === harvest?.session.id));
     for (const id of [...known.current]) if (!ids.has(id) && id !== harvest?.session.id) known.current.delete(id);
     const list = sessions.filter((s) => !known.current.has(s.id));
+    wake(2500);
     if (!list.length) {
       setSettled(true);
       return;
@@ -301,18 +334,21 @@ export function Jar({
     const r = rng(list.length * 9973 + (list[0]?.seed ?? 0));
     const timer = setInterval(() => {
       const s = list[i++];
+      wake(2500);
       if (!s) {
         clearInterval(timer);
         setTimeout(() => setSettled(true), 500);
         return;
       }
       const R = s.radius;
-      const ang = r() * Math.PI * 2;
-      const rad = r() * Math.max(0, JAR.innerR - R - 0.04);
-      const local = new THREE.Vector3(Math.cos(ang) * rad, Math.min(0.92, JAR.shoulderStart - R - 0.05), Math.sin(ang) * rad);
+      // The first few land toward the front, left and right, so the jar doesn't hide them behind each other.
+      const k = known.current.size - list.length + i - 1;
+      const ang = Math.PI / 2 + (FRONT[k] ?? (r() - 0.5) * Math.PI * 2);
+      const rad = (0.55 + r() * 0.35) * Math.max(0, JAR.innerR - R - 0.04);
+      const local = new THREE.Vector3(Math.cos(ang) * rad, Math.min(1.25, JAR.shoulderStart - R - 0.05), Math.sin(ang) * rad);
       const world = local.applyQuaternion(st.current.q).add(st.current.base).add(st.current.off);
       setResting((cur) => [...cur.filter((x) => x.session.id !== s.id), { session: s, spawn: world.toArray() as [number, number, number], vel: [0, -1, 0] }]);
-    }, 80);
+    }, 90);
     return () => {
       clearInterval(timer);
       list.slice(i).forEach((s) => knownIds.delete(s.id));
@@ -341,25 +377,46 @@ export function Jar({
   const canDrag = interactive && !job && settled;
 
   // Kinematic pose: spring toward the drag/tilt target, rotating about the jar's middle.
-  useBeforePhysicsStep(() => {
+  useBeforePhysicsStep((world) => {
     const b = body.current;
     if (!b) return;
     const s = st.current;
-    const dt = 1 / 60;
+    const dt = world.timestep || 1 / 60;
     s.base.lerp(base, 0.08);
     if (!s.drag) {
       if (canDrag && tilt) {
         const e = new THREE.Euler(THREE.MathUtils.clamp(tilt.beta, -1.3, 1.3), 0, THREE.MathUtils.clamp(-tilt.gamma, -1.3, 1.3));
         s.qT.setFromEuler(e);
+        wake(300);
       } else s.qT.copy(UP);
       s.offT.set(0, 0, 0);
     }
+    // Keep the jar out of the plant: it may tip far to the right or toward you, but only a little to the left.
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(s.qT);
+    const lean = Math.acos(THREE.MathUtils.clamp(up.y, -1, 1));
+    const flat = Math.hypot(up.x, up.z);
+    const maxLean = 1.15 - 0.6 * (flat > 1e-4 ? Math.max(0, -up.x / flat) : 0);
+    if (lean > maxLean) s.qT.copy(UP.clone().slerp(s.qT, maxLean / lean));
+    s.offT.x = Math.max(-0.08, s.offT.x);
     const k = s.drag ? 16 : 5;
     const angle = s.q.angleTo(s.qT);
     const alpha = angle > 1e-5 ? Math.min(1 - Math.exp(-k * dt), (MAX_SPIN * dt) / angle) : 1;
     s.q.slerp(s.qT, alpha);
     s.off.lerp(s.offT, 1 - Math.exp(-k * dt));
     const p = s.base.clone().add(s.off).add(CENTER).sub(CENTER.clone().applyQuaternion(s.q));
+    // Track the jar's motion for knocks.
+    const c = s.base.clone().add(s.off).add(CENTER);
+    if (s.prevP) {
+      motion.v.copy(c).sub(s.prevP).divideScalar(dt);
+      const dq = s.q.clone().multiply(s.prevQ.clone().invert());
+      const ang = 2 * Math.acos(Math.min(1, Math.abs(dq.w)));
+      const axis = new THREE.Vector3(dq.x, dq.y, dq.z);
+      motion.w.copy(axis.lengthSq() > 1e-12 ? axis.normalize().multiplyScalar((Math.sign(dq.w) || 1) * (ang / dt)) : axis.set(0, 0, 0));
+    }
+    motion.center.copy(c);
+    s.prevP = c;
+    s.prevQ.copy(s.q);
+    if (angle > 0.002 || s.off.lengthSq() > 1e-5) wake(800);
     b.setNextKinematicTranslation(p);
     b.setNextKinematicRotation(s.q);
   });
@@ -367,8 +424,18 @@ export function Jar({
   useFrame(() => {
     if (cork.current) {
       const l = corkLift.current;
-      cork.current.position.set(l * 0.32, JAR.lipY - 0.03 + l * 0.55 + Math.sin(l * Math.PI) * 0.15, 0);
+      cork.current.position.set(l * 0.32, CORK_Y + l * 0.55 + Math.sin(l * Math.PI) * 0.15, 0);
       cork.current.rotation.set(0, 0, -l * 0.9);
+    }
+    // The soft shadow stays on the table under the jar's middle, fainter as it lifts.
+    const b = body.current;
+    if (shadow.current && b) {
+      const t = b.translation();
+      const r = b.rotation();
+      const c = CENTER.clone().applyQuaternion(new THREE.Quaternion(r.x, r.y, r.z, r.w)).add(new THREE.Vector3(t.x, t.y, t.z));
+      shadow.current.position.set(c.x + 0.06, 0.004, c.z - 0.05);
+      const lift = Math.max(0, t.y);
+      (shadow.current.material as THREE.MeshBasicMaterial).opacity = 0.24 * Math.max(0, 1 - lift * 2.5);
     }
   });
 
@@ -400,6 +467,7 @@ export function Jar({
     e.stopPropagation();
     (e.target as unknown as Element).setPointerCapture?.(e.pointerId);
     st.current.drag = { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, q: st.current.q.clone() };
+    wake(1500);
     onInteract?.();
   };
   const onMove = (e: ThreeEvent<PointerEvent>) => {
@@ -414,22 +482,26 @@ export function Jar({
       st.current.qT.setFromAxisAngle(axis, len * 0.009).multiply(d.q);
     }
     st.current.offT.set(dx * 0.0022, -dy * 0.0022, 0).clampLength(0, 0.4);
+    wake(1500);
   };
   const onUp = (e: ThreeEvent<PointerEvent>) => {
     if (!st.current.drag) return;
     (e.target as unknown as Element).releasePointerCapture?.(e.pointerId);
     st.current.drag = null;
+    wake(2500);
   };
+
+  const shadowMat = useMemo(() => blobMat(0.24), []);
 
   return (
     <>
-      <RigidBody ref={body} type="kinematicPosition" colliders={false} position={base.toArray()}>
+      <RigidBody ref={body} type="kinematicPosition" colliders={false} position={base.toArray()} userData={{ kind: 'jar' } satisfies Kind}>
         <JarColliders />
         <JarGlass />
-        <mesh ref={cork} geometry={corkGeo} material={corkMat()} castShadow position={[0, JAR.lipY - 0.03, 0]} />
+        <mesh ref={cork} geometry={corkGeometry()} material={corkMat} castShadow receiveShadow position={[0, CORK_Y, 0]} />
         {/* generous invisible grab area */}
         <mesh
-          position={[0, 0.8, 0]}
+          position={[0, 1.05, 0]}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -437,35 +509,36 @@ export function Jar({
           onPointerOver={() => canDrag && (document.body.style.cursor = 'grab')}
           onPointerOut={() => (document.body.style.cursor = '')}
         >
-          <cylinderGeometry args={[0.85, 0.85, 2.1, 16]} />
+          <cylinderGeometry args={[0.85, 0.85, 2.5, 16]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </RigidBody>
+      <mesh ref={shadow} material={shadowMat} rotation={[-Math.PI / 2, 0, 0]} position={[base.x, 0.004, base.z]} scale={[1.5, 1.35, 1]} renderOrder={0}>
+        <planeGeometry />
+      </mesh>
       {resting.map((r) => (
-        <TomatoBody key={r.session.id} r={r} register={register} />
+        <TomatoBody key={r.session.id} r={r} register={register} motion={motion} />
       ))}
       {job && (
         <group position={st.current.base.toArray()}>
-        <Harvest
-          key={job.session.id}
-          job={job}
-          base={st.current.base}
-          pileTop={pileTop}
-          onCork={(l) => (corkLift.current = l)}
-          onLand={(p) => {
-            known.current.add(job.session.id);
-            setResting((cur) => [...cur.filter((x) => x.session.id !== job.session.id), { session: job.session, spawn: p.toArray() as [number, number, number], vel: [0, -1.2, 0] }]);
-          }}
-          onDone={() => {
-            corkLift.current = 0;
-            setJob(null);
-            onHarvested?.(job.session.id);
-          }}
-        />
+          <Harvest
+            key={job.session.id}
+            job={job}
+            base={st.current.base}
+            pileTop={pileTop}
+            onCork={(l) => (corkLift.current = l)}
+            onLand={(p) => {
+              known.current.add(job.session.id);
+              setResting((cur) => [...cur.filter((x) => x.session.id !== job.session.id), { session: job.session, spawn: p.toArray() as [number, number, number], vel: [0, -1.2, 0] }]);
+            }}
+            onDone={() => {
+              corkLift.current = 0;
+              setJob(null);
+              onHarvested?.(job.session.id);
+            }}
+          />
         </group>
       )}
     </>
   );
 }
-
-export { topOf };

@@ -1,19 +1,43 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/os/icons';
-import { dayKey, DURATION_MAX, DURATION_MIN, fmtClock, fmtDuration, growth, MIN, PRESETS, skinColor, STAGE_LABEL, weekStart, type Growth, type Session } from './model';
-import { focusMsOf, now, useFocus, useJars } from './store';
+import {
+  cssColor,
+  dayKey,
+  DURATION_MAX,
+  DURATION_MIN,
+  fmtClock,
+  fmtDuration,
+  growth,
+  hasFruit,
+  MIN,
+  SEC,
+  skinColor,
+  STAGE_LABEL,
+  weekStart,
+  type Growth,
+  type Session,
+} from './model';
+import { focusMsOf, useFocus, useJars } from './store';
 import { unlockAudio } from './sound';
+import { useForegroundRule } from './Service';
 import { useTilt } from './useTilt';
+import { Wheel } from './Wheel';
+import { TomatoIcon } from './TomatoIcon';
+import { dayTitle, LogView, SessionList } from './Log';
 import type { Slot } from './three/Shelf';
 import './tomato.css';
 
 const Scene = lazy(() => import('./three/Scene').then((m) => ({ default: m.Scene })));
 const ShelfScene = lazy(() => import('./three/Shelf').then((m) => ({ default: m.ShelfScene })));
 
+const MINUTES = Array.from({ length: DURATION_MAX / MIN - DURATION_MIN / MIN + 1 }, (_, i) => DURATION_MIN / MIN + i);
+const SECONDS = Array.from({ length: 60 }, (_, i) => i);
+const SPEEDS = [1, 10, 60, 300];
+
 function useTick(ms: number) {
-  const [t, setT] = useState(now);
+  const [t, setT] = useState(Date.now);
   useEffect(() => {
-    const id = setInterval(() => setT(now()), ms);
+    const id = setInterval(() => setT(Date.now()), ms);
     return () => clearInterval(id);
   }, [ms]);
   return t;
@@ -21,7 +45,7 @@ function useTick(ms: number) {
 
 function useSize<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const [size, setSize] = useState({ w: 1000, h: 640 });
+  const [size, setSize] = useState({ w: 700, h: 600 });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -32,68 +56,83 @@ function useSize<T extends HTMLElement>() {
   return { ref, ...size };
 }
 
-const timeOf = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-const dot = (r: number) => {
-  const [a, b, c] = skinColor(r);
-  return `rgb(${Math.round(a * 255)},${Math.round(b * 255)},${Math.round(c * 255)})`;
-};
 const dateOf = (key: string) => {
   const [y, m, d] = key.split('-').map(Number);
   return new Date(y, m - 1, d);
 };
-const dayLabel = (key: string, style: 'short' | 'long' = 'short') => {
+const shortDay = (key: string) => {
   const date = dateOf(key);
-  return style === 'short'
-    ? `${date.toLocaleDateString('en-US', { weekday: 'short' })} ${date.getDate()}`
-    : date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  return `${date.toLocaleDateString('en-US', { weekday: 'short' })} ${date.getDate()}`;
 };
 const monthDay = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
+type Tab = 'today' | 'shelf' | 'log';
+
 export default function Tomato() {
-  const [tab, setTab] = useState<'today' | 'shelf'>('today');
+  useForegroundRule();
+  const [tab, setTab] = useState<Tab>('today');
   const [review, setReview] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
-  const { loaded, days, load } = useJars();
+  const [deleted, setDeleted] = useState<Session | null>(null);
+  const { loaded, days, load, remove, add } = useJars();
   const f = useFocus();
   const t = useTick(f.status === 'running' ? 250 : 1000);
   const tilt = useTilt();
+  const { ref: rootRef, w: rootW } = useSize<HTMLDivElement>();
   const { ref: stageRef, w, h } = useSize<HTMLDivElement>();
   const aspect = w / Math.max(1, h);
-  const wide = w >= 760;
+  const wide = rootW >= 640;
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const setMs = f.setMin * MIN;
-  const focusMs = Math.min(setMs, focusMsOf(f, t));
-  const g = f.status !== 'idle' ? growth(focusMs, setMs) : null;
+  const focusMs = Math.min(f.setMs, focusMsOf(f, t));
+  const g = f.status !== 'idle' ? growth(focusMs, f.setMs) : null;
   const today = dayKey(t);
   const todays = useMemo(() => days[today] ?? [], [days, today]);
   const pending = useMemo(() => (f.pendingHarvest ? Object.values(days).flat().find((s) => s.id === f.pendingHarvest) : undefined), [days, f.pendingHarvest]);
 
-  // A tomato finished on another day (or lost) can't drop into today's jar: let it go.
+  // A tomato finished on another day (or deleted) can't drop into today's jar: let it go.
   useEffect(() => {
     if (loaded && f.pendingHarvest && (!pending || dayKey(pending.end) !== today)) f.clearHarvest();
   }, [loaded, pending, today, f]);
 
   const harvest = loaded && pending && dayKey(pending.end) === today ? pending : null;
-  const resting = useMemo(() => todays.filter((s) => s.id !== harvest?.id), [todays, harvest]);
-  const fruit: { growth: Growth; seed: number } | null = g
-    ? { growth: g, seed: f.seed }
-    : harvest
-      ? { growth: { stage: 'ripe', bloom: 1, progress: 1, ripeness: harvest.ripeness, radius: harvest.radius }, seed: harvest.seed }
-      : null;
+  const resting = useMemo(() => todays.filter((s) => hasFruit(s) && s.id !== harvest?.id), [todays, harvest]);
+  const ripe = (s: Session): Growth => ({ stage: 'ripe', bloom: 1, progress: 1, ripeness: s.ripeness, radius: s.radius });
+  const fruit = g ? { growth: g, seed: f.seed } : harvest ? { growth: ripe(harvest), seed: harvest.seed } : { growth: null, seed: f.seed };
   const interactive = f.status === 'idle' && !harvest;
+  const tomatoes = todays.filter(hasFruit).length;
   const total = todays.reduce((a, s) => a + s.focusMs, 0);
-  // Keep the 3D content clear of the panels.
-  const todayInsets = useMemo(() => (wide ? { left: 330, right: 0, bottom: 0 } : { left: 0, right: 0, bottom: f.status === 'idle' ? 230 : 200 }), [wide, f.status]);
-  const reviewInsets = useMemo(() => (wide ? { left: 0, right: 310, bottom: 0 } : { left: 0, right: 0, bottom: Math.round(h * 0.42) + 40 }), [wide, h]);
 
   const start = () => {
     unlockAudio();
     setTouched(false);
     f.start();
+  };
+
+  const del = useCallback(
+    (s: Session) => {
+      if (remove(s.id)) setDeleted(s);
+    },
+    [remove],
+  );
+  useEffect(() => {
+    if (!deleted) return;
+    const id = setTimeout(() => setDeleted(null), 6000);
+    return () => clearTimeout(id);
+  }, [deleted]);
+
+  // Hidden debug switch: tap the tomato five times quickly.
+  const taps = useRef<number[]>([]);
+  const tapIcon = () => {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((x) => now - x < 2000), now];
+    if (taps.current.length >= 5) {
+      taps.current = [];
+      f.setDebug(!f.debug);
+    }
   };
 
   // ----- shelf data -----
@@ -104,21 +143,19 @@ export default function Tomato() {
     return [...set].sort().reverse();
   }, [days, today]);
   const [page, setPage] = useState(0);
-  const perPage = aspect >= 1.1 ? 2 : 1;
-  const pages = Math.max(1, Math.ceil(weeks.length / perPage));
+  // One week a page, on two shelves (Monday–Thursday, Friday–Sunday), so the jars stay big.
+  const perPage = 1;
+  const pages = Math.max(1, weeks.length);
   const rows: Slot[][] = useMemo(() => {
-    const out: Slot[][] = [];
-    for (const w of weeks.slice(page * perPage, page * perPage + perPage)) {
-      const [y, m, d] = w.split('-').map(Number);
-      const slots: Slot[] = Array.from({ length: 7 }, (_, i) => {
-        const key = dayKey(new Date(y, m - 1, d + i));
-        return { day: key, label: key === today ? 'Today' : dayLabel(key), sessions: days[key] ?? [], today: key === today, future: key > today };
-      });
-      if (aspect >= 1.1) out.push(slots);
-      else out.push(slots.slice(0, 4), slots.slice(4));
-    }
-    return out;
-  }, [weeks, page, perPage, days, today, aspect]);
+    const wk = weeks[page];
+    if (!wk) return [];
+    const [y, m, d] = wk.split('-').map(Number);
+    const slots: Slot[] = Array.from({ length: 7 }, (_, i) => {
+      const key = dayKey(new Date(y, m - 1, d + i));
+      return { day: key, label: key === today ? 'Today' : shortDay(key), sessions: days[key] ?? [], today: key === today, future: key > today };
+    });
+    return [slots.slice(0, 4), slots.slice(4)];
+  }, [weeks, page, days, today]);
   const reviewSessions = review ? (days[review] ?? []) : [];
   const shelfRange = useMemo(() => {
     const shown = weeks.slice(page * perPage, page * perPage + perPage);
@@ -129,23 +166,95 @@ export default function Tomato() {
     return `${monthDay(first)} – ${monthDay(last)}`;
   }, [weeks, page, perPage]);
 
-  const openDay = (day: string) => {
-    if (day === today) {
-      setTab('today');
-      return;
-    }
-    setReview(day);
+  const go = (next: Tab) => {
+    setTab(next);
+    setReview(null);
   };
+  const openDay = (day: string) => (day === today ? go('today') : setReview(day));
+
+  const minutes = Math.floor(f.setMs / MIN);
+  const seconds = Math.round((f.setMs % MIN) / SEC);
+  const stageColor = g && g.stage !== 'blossom' ? cssColor(skinColor(g.ripeness)) : '#f2c12e';
 
   return (
-    <div className="tomato">
+    <div className={`tomato${wide ? ' wide' : ''}`} ref={rootRef}>
+      <aside className="tomato-panel" aria-label="Focus timer">
+        <button className="tomato-emblem" onClick={tapIcon} aria-label="Tomato" tabIndex={-1}>
+          <TomatoIcon size={wide ? 58 : 44} />
+        </button>
+
+        <div className="tomato-main">
+          {f.status === 'idle' ? (
+            <>
+              <div className="picker" role="group" aria-label="Session length">
+                <Wheel label="Minutes" unit="min" values={MINUTES} value={minutes} onChange={(m) => f.setDuration(m * MIN + seconds * SEC)} />
+                <Wheel label="Seconds" unit="sec" values={SECONDS} value={seconds} onChange={(s) => f.setDuration(minutes * MIN + s * SEC)} />
+              </div>
+              <p className="tomato-status">
+                <i style={{ background: '#f2c12e' }} />
+                {fmtDuration(f.setMs)} session
+              </p>
+              <button className="t-btn fill" onClick={start} disabled={!!harvest}>
+                <Icon name="play" size={18} weight={2.2} /> Start
+              </button>
+            </>
+          ) : (
+            <>
+              <div className={`tomato-clock${f.status === 'paused' ? ' paused' : ''}`} role="timer" aria-label="Time left">
+                {fmtClock(f.setMs - focusMs)}
+              </div>
+              <p className="tomato-status">
+                <i style={{ background: stageColor }} />
+                {g ? STAGE_LABEL[g.stage] : ''} <span className="sep">·</span> {f.status === 'paused' ? 'Paused' : `${fmtDuration(f.setMs)} session`}
+              </p>
+              {f.status === 'running' ? (
+                <button className="t-btn fill" onClick={f.pause}>
+                  <Icon name="pause" size={18} weight={2.6} /> Pause
+                </button>
+              ) : (
+                <button className="t-btn fill" onClick={f.resume}>
+                  <Icon name="play" size={18} weight={2.2} /> Resume
+                </button>
+              )}
+              <button className="t-btn line" onClick={() => f.stop('stopped')}>
+                <Icon name="stop" size={17} weight={2.2} /> Stop
+              </button>
+            </>
+          )}
+          {f.notice && (
+            <p className="tomato-note" role="status">
+              {f.notice}
+              <button aria-label="Dismiss" onClick={f.dismissNotice}>
+                <Icon name="close" size={13} weight={2.2} />
+              </button>
+            </p>
+          )}
+        </div>
+
+        <footer className="tomato-foot">
+          <p className="tomato-stats" aria-live="polite">
+            {tomatoes ? `${tomatoes} tomato${tomatoes > 1 ? 'es' : ''} today · ${fmtDuration(total)}` : 'No tomatoes yet today'}
+          </p>
+          <nav className="t-tabs" role="tablist" aria-label="View">
+            <button role="tab" aria-selected={tab === 'today'} onClick={() => go('today')}>
+              Today
+            </button>
+            <button role="tab" aria-selected={tab === 'shelf'} onClick={() => go('shelf')}>
+              <Icon name="shelf" size={14} /> Shelf
+            </button>
+            <button role="tab" aria-selected={tab === 'log'} onClick={() => go('log')}>
+              <Icon name="list" size={14} /> Log
+            </button>
+          </nav>
+        </footer>
+      </aside>
+
       <div className="tomato-stage" ref={stageRef}>
         <Suspense fallback={<div className="loading">Setting up the garden…</div>}>
           {tab === 'today' && (
             <Scene
-              aspect={wide ? (w - 330) / Math.max(1, h) : aspect}
-              insets={todayInsets}
-              showVine
+              aspect={aspect}
+              showPlant
               fruit={fruit}
               jarSessions={resting}
               harvest={harvest}
@@ -155,133 +264,98 @@ export default function Tomato() {
               onInteract={() => setTouched(true)}
             />
           )}
-          {tab === 'shelf' && review && <Scene aspect={aspect} insets={reviewInsets} showVine={false} fruit={null} jarSessions={reviewSessions} harvest={null} interactive tilt={tilt.on ? tilt.tilt : null} onInteract={() => setTouched(true)} />}
-          {tab === 'shelf' && !review && <ShelfScene rows={rows} onOpen={openDay} compact={aspect < 1.1} />}
+          {tab === 'shelf' && review && (
+            <div className="review-scene">
+              <Scene
+                aspect={1}
+                showPlant={false}
+                fruit={{ growth: null, seed: 1 }}
+                jarSessions={reviewSessions.filter(hasFruit)}
+                harvest={null}
+                interactive
+                tilt={tilt.on ? tilt.tilt : null}
+                onInteract={() => setTouched(true)}
+              />
+            </div>
+          )}
+          {tab === 'shelf' && !review && <ShelfScene rows={rows} onOpen={openDay} compact={aspect < 0.9} />}
         </Suspense>
-      </div>
+        {tab === 'log' && <LogView days={days} today={today} onDelete={del} />}
 
-      <div className="tomato-top">
-        <div className="seg" role="tablist" aria-label="View">
-          <button role="tab" aria-selected={tab === 'today'} onClick={() => { setTab('today'); setReview(null); }}>
-            Today
+        {(tab === 'today' || review) && tilt.supported && (interactive || review) && (
+          <button className="chip tomato-tilt" aria-pressed={tilt.on} onClick={tilt.toggle}>
+            <Icon name="tilt" size={15} /> Tilt to play
           </button>
-          <button role="tab" aria-selected={tab === 'shelf'} onClick={() => setTab('shelf')}>
-            <Icon name="shelf" size={15} /> Shelf
-          </button>
-        </div>
-        <div className="tomato-top-right">
-          {tab === 'today' && (
-            <span className="tomato-stats" aria-live="polite">
-              {todays.length ? `${todays.length} tomato${todays.length > 1 ? 'es' : ''} today, ${fmtDuration(total)}` : 'No tomatoes yet today'}
-            </span>
-          )}
-          {tilt.supported && (interactive || review) && (
-            <button className="chip" aria-pressed={tilt.on} onClick={tilt.toggle}>
-              <Icon name="tilt" size={15} /> Tilt to play
-            </button>
-          )}
-        </div>
-      </div>
-      {tilt.error && <p className="tomato-error" role="alert">{tilt.error}</p>}
-
-      {tab === 'today' && (
-        <div className="tomato-panel glass" aria-label="Focus timer">
-          {f.status === 'idle' ? (
-            <>
-              <div className="dur">
-                <button className="round" aria-label="Shorter" onClick={() => f.setDuration(f.setMin - 5)} disabled={f.setMin <= DURATION_MIN}>
-                  <Icon name="minus" size={18} weight={2} />
-                </button>
-                <div className="dur-value" aria-live="polite">
-                  <b>{f.setMin}</b> min
-                </div>
-                <button className="round" aria-label="Longer" onClick={() => f.setDuration(f.setMin + 5)} disabled={f.setMin >= DURATION_MAX}>
-                  <Icon name="plus" size={18} weight={2} />
-                </button>
-              </div>
-              <div className="presets" role="group" aria-label="Presets">
-                {PRESETS.map((p) => (
-                  <button key={p} className="chip" aria-pressed={f.setMin === p} onClick={() => f.setDuration(p)}>
-                    {p}
-                  </button>
-                ))}
-              </div>
-              <button className="btn primary start" onClick={start} disabled={!!harvest}>
-                <Icon name="play" size={16} weight={2.2} /> Start focus
-              </button>
-              {f.notice && <p className="tomato-note">{f.notice}</p>}
-            </>
-          ) : (
-            <>
-              <div className={`clock${f.status === 'paused' ? ' paused' : ''}`} role="timer" aria-label="Time left">
-                {fmtClock(setMs - focusMs)}
-              </div>
-              <div className="stage-row">
-                <span className="stage-chip">
-                  <i style={{ background: g && g.stage !== 'blossom' ? dot(g.ripeness) : '#f6c62b' }} />
-                  {g ? STAGE_LABEL[g.stage] : ''}
-                </span>
-                <span className="muted">{f.status === 'paused' ? 'Paused' : `${f.setMin} min session`}</span>
-              </div>
-              <div className="progress" aria-hidden="true">
-                <i style={{ width: `${(focusMs / setMs) * 100}%` }} />
-              </div>
-              <div className="actions">
-                {f.status === 'running' ? (
-                  <button className="btn" onClick={f.pause}>
-                    <Icon name="pause" size={16} weight={2.2} /> Pause
-                  </button>
-                ) : (
-                  <button className="btn" onClick={f.resume}>
-                    <Icon name="play" size={16} weight={2.2} /> Resume
-                  </button>
-                )}
-                <button className="btn primary" onClick={() => f.stop(false)}>
-                  <Icon name="stop" size={15} weight={2.2} /> Stop
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {tab === 'today' && interactive && resting.length > 0 && !touched && <p className="tomato-hint">Drag the jar to tip it</p>}
-
-      {tab === 'shelf' && !review && (
-        <div className="shelf-bar">
-          <button className="round" aria-label="Newer" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-            <Icon name="back" size={16} weight={2.2} />
-          </button>
-          <span>{shelfRange}</span>
-          <button className="round" aria-label="Older" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>
-            <Icon name="forward" size={16} weight={2.2} />
-          </button>
-        </div>
-      )}
-
-      {tab === 'shelf' && review && (
-        <aside className="review glass" aria-label={`Jar for ${dayLabel(review, 'long')}`}>
-          <button className="link-back" onClick={() => setReview(null)}>
-            <Icon name="back" size={16} weight={2.2} /> Shelf
-          </button>
-          <h2>{dayLabel(review, 'long')}</h2>
-          <p className="muted">
-            {reviewSessions.length} tomato{reviewSessions.length === 1 ? '' : 'es'}, {fmtDuration(reviewSessions.reduce((a, s) => a + s.focusMs, 0))} of focus
+        )}
+        {tilt.error && (
+          <p className="tomato-error" role="alert">
+            {tilt.error}
           </p>
-          <ul>
-            {[...reviewSessions].sort((a, b) => a.start - b.start).map((s: Session) => (
-              <li key={s.id}>
-                <i style={{ background: dot(s.ripeness) }} />
-                <span>
-                  {timeOf(s.start)}–{timeOf(s.end)}
-                </span>
-                <b>{fmtDuration(s.focusMs)}</b>
-                <small>{s.completed ? 'Finished' : `Stopped at ${Math.round((s.focusMs / s.setMs) * 100)}%`}</small>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
+        )}
+        {tab === 'today' && interactive && resting.length > 0 && !touched && <p className="tomato-hint">Drag the jar to shake it</p>}
+
+        {tab === 'shelf' && !review && (
+          <div className="shelf-bar">
+            <button className="round" aria-label="Newer" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+              <Icon name="back" size={16} weight={2.2} />
+            </button>
+            <span>{shelfRange}</span>
+            <button className="round" aria-label="Older" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>
+              <Icon name="forward" size={16} weight={2.2} />
+            </button>
+          </div>
+        )}
+
+        {tab === 'shelf' && review && (
+          <aside className="review" aria-label={`Jar for ${dayTitle(review, today)}`}>
+            <button className="link-back" onClick={() => setReview(null)}>
+              <Icon name="back" size={16} weight={2.2} /> Shelf
+            </button>
+            <h2>{dateOf(review).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
+            <p className="muted">
+              {reviewSessions.filter(hasFruit).length} tomato{reviewSessions.filter(hasFruit).length === 1 ? '' : 'es'},{' '}
+              {fmtDuration(reviewSessions.reduce((a, s) => a + s.focusMs, 0))} of focus
+            </p>
+            <SessionList sessions={reviewSessions} onDelete={del} />
+          </aside>
+        )}
+
+        {f.debug && (
+          <div className="tomato-debug" role="group" aria-label="Debug">
+            <b>Debug</b>
+            <div className="seg">
+              {SPEEDS.map((x) => (
+                <button key={x} aria-pressed={f.speed === x} onClick={() => f.setSpeed(x)}>
+                  {x}×
+                </button>
+              ))}
+            </div>
+            <button className="chip" disabled={f.status === 'idle'} onClick={() => f.skip(MIN)}>
+              +1 min
+            </button>
+            <button className="chip" disabled={f.status === 'idle'} onClick={() => f.skip(f.setMs)}>
+              Finish
+            </button>
+            <button className="chip" aria-label="Close debug" onClick={() => f.setDebug(false)}>
+              <Icon name="close" size={12} weight={2.4} />
+            </button>
+          </div>
+        )}
+
+        {deleted && (
+          <div className="tomato-toast" role="status">
+            Deleted the {new Date(deleted.start).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} session
+            <button
+              onClick={() => {
+                add(deleted);
+                setDeleted(null);
+              }}
+            >
+              Undo
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

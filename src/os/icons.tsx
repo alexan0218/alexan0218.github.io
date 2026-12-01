@@ -23,6 +23,8 @@ const GLYPHS = {
   minus: <path d="M5 12h14" />,
   shelf: <><path d="M3 20h18M3 13h18" /><rect x="5" y="6" width="4" height="7" rx="1.5" /><rect x="11" y="8" width="4" height="5" rx="1.5" /><rect x="6" y="15" width="4" height="5" rx="1.5" /><rect x="13" y="14" width="4" height="6" rx="1.5" /></>,
   tilt: <><rect x="7" y="3" width="10" height="18" rx="2.5" transform="rotate(-14 12 12)" /><path d="M3 9c0-2 1-3.5 2.5-4.5M21 15c0 2-1 3.5-2.5 4.5" /></>,
+  trash: <><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7" /><path d="M10 11v6M14 11v6" /></>,
+  list: <path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />,
   globe: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.3 3.6 5.2 3.6 8.5s-1.1 6.2-3.6 8.5c-2.5-2.3-3.6-5.2-3.6-8.5s1.1-6.2 3.6-8.5z" /></>,
 } as const;
 
