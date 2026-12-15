@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { guardedStorage, unreadablePrefix } from '@/os/store/guarded';
 import type { ListKey } from './model';
 
 /*
@@ -20,7 +21,7 @@ import type { ListKey } from './model';
 export const STORAGE_KEY = 'alexos.roadmap';
 export const VERSION = 1;
 /** Prefix for copies of saved data that couldn't be read, kept aside rather than overwritten. */
-export const UNREADABLE_PREFIX = `${STORAGE_KEY}.unreadable-`;
+export const UNREADABLE_PREFIX = unreadablePrefix(STORAGE_KEY);
 
 const LIST_KEYS: readonly ListKey[] = ['G', 'B', 'T', 'N'];
 
@@ -54,76 +55,6 @@ export function readSaved(raw: unknown): Saved {
     hideDone: s.hideDone === true,
   };
 }
-
-const lsGet = (k: string) => {
-  try {
-    return localStorage.getItem(k);
-  } catch {
-    return null;
-  }
-};
-const lsSet = (k: string, v: string) => {
-  try {
-    localStorage.setItem(k, v);
-  } catch {
-    /* private mode or full storage: nothing to do */
-  }
-};
-
-/** Parse a stored value: null if absent, 'unreadable' if it isn't saved progress at all. */
-function parseStored(raw: string | null): { state: Record<string, unknown>; version?: unknown } | null | 'unreadable' {
-  if (raw === null) return null;
-  try {
-    const v: unknown = JSON.parse(raw);
-    if (v && typeof v === 'object' && 'state' in v && v.state && typeof v.state === 'object') {
-      return v as { state: Record<string, unknown>; version?: unknown };
-    }
-  } catch {
-    /* fall through */
-  }
-  return 'unreadable';
-}
-
-const keptAside = new Set<string>();
-function setAside(raw: string) {
-  if (keptAside.has(raw)) return;
-  keptAside.add(raw);
-  lsSet(`${UNREADABLE_PREFIX}${Date.now()}`, raw);
-}
-
-/**
- * localStorage with three guards, so saved progress is never silently lost:
- * 1. data that can't be read is copied aside before anything can overwrite it;
- * 2. saved fields this version doesn't know about are kept when it saves;
- * 3. an older version (an old tab left open) never overwrites data saved by a newer one.
- */
-const progressStorage: StateStorage = {
-  getItem: (k) => {
-    const raw = lsGet(k);
-    if (parseStored(raw) !== 'unreadable') return raw;
-    setAside(raw!);
-    return null;
-  },
-  setItem: (k, v) => {
-    const raw = lsGet(k);
-    const old = parseStored(raw);
-    if (old === 'unreadable') setAside(raw!);
-    else if (old) {
-      if (typeof old.version === 'number' && old.version > VERSION) return;
-      const next = JSON.parse(v) as { state: Record<string, unknown> };
-      next.state = { ...old.state, ...next.state };
-      v = JSON.stringify(next);
-    }
-    lsSet(k, v);
-  },
-  removeItem: (k) => {
-    try {
-      localStorage.removeItem(k);
-    } catch {
-      /* ignore */
-    }
-  },
-};
 
 interface RoadmapState extends Saved {
   setDone: (n: number, on: boolean) => void;
@@ -162,7 +93,7 @@ export const useRoadmap = create<RoadmapState>()(
     {
       name: STORAGE_KEY,
       version: VERSION,
-      storage: createJSONStorage(() => progressStorage),
+      storage: createJSONStorage(() => guardedStorage(VERSION)),
       partialize: (s): Saved => ({ done: s.done, lists: s.lists, hideDone: s.hideDone }),
       // Called for a save from any other version, older or newer.
       migrate: (saved) => readSaved(saved),

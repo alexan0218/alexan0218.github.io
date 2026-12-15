@@ -9,6 +9,8 @@ const GLYPHS = {
   levels: <><path d="M3.5 7.5h17M3.5 16h17" strokeOpacity=".5" /><path d="M4.5 19l4.5-6.5 3.5 3L19.5 5" /></>,
   tomato: <><path d="M12 7.2c-4.6 0-8 2.9-8 6.6 0 3.7 3.4 6.4 8 6.4s8-2.7 8-6.4c0-3.7-3.4-6.6-8-6.6z" /><path d="M12 7.2V4M12 7.2l-3.2-1.6M12 7.2l3.2-1.6M12 7.2l-2 2.3M12 7.2l2 2.3" /></>,
   roadmap: <><circle cx="6" cy="5.5" r="2.2" /><circle cx="18" cy="12" r="2.2" /><circle cx="6" cy="18.5" r="2.2" /><path d="M8.2 5.5H13a3 3 0 0 1 3 3v1.3M15.8 14.2v1.3a3 3 0 0 1-3 3H8.2" /></>,
+  cards: <><rect x="3.5" y="7.5" width="13" height="13" rx="2.5" /><path d="M7.5 7.5V6a2.5 2.5 0 0 1 2.5-2.5h8A2.5 2.5 0 0 1 20.5 6v8a2.5 2.5 0 0 1-2.5 2.5h-1.5" /><path d="M7 12.5h6M7 16h4" /></>,
+  design: <><rect x="3.5" y="3.5" width="7" height="6" rx="1.5" /><rect x="13.5" y="14.5" width="7" height="6" rx="1.5" /><rect x="3.5" y="14.5" width="7" height="6" rx="1.5" /><path d="M7 9.5v5M10.5 17.5h3M10.5 6.5H17a1.5 1.5 0 0 1 1.5 1.5v6.5" /></>,
   lock: <><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></>,
   unlock: <><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 7.7-1.5" /></>,
   face: <><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 16c1.5 1 3.5 1 5 0" /></>,
