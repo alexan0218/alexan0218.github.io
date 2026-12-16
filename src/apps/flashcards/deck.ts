@@ -29,6 +29,37 @@ export interface Submission {
   diff: DiffLine[] | null;
 }
 
+/** One wrong try's comment, shown above a line of the solution it led to. */
+export interface TryNote {
+  /** Try number, 1-based in submission order. */
+  n: number;
+  status: string;
+  /** What that try did wrong at this line. */
+  say: string;
+}
+
+export interface Mark {
+  /** 0-based line of the solution's code the comments sit above; -1 for the top. */
+  line: number;
+  tries: TryNote[];
+}
+
+/** A distinct accepted solution (or, for a problem never solved, the last attempt) with its mistake comments. */
+export interface Solution {
+  /** The submission whose code is shown. */
+  id: string;
+  at: number;
+  lang: string;
+  runtime: string | null;
+  memory: string | null;
+  /** Short name when there are several, e.g. "Two pointers, O(1) space". */
+  label: string | null;
+  /** Not accepted: the latest attempt of a problem never solved. */
+  attempt: boolean;
+  code: string;
+  marks: Mark[];
+}
+
 export interface Problem {
   /** Card id, e.g. "lc-269". Stable: review progress is keyed by it. */
   id: string;
@@ -41,7 +72,9 @@ export interface Problem {
   /** LeetCode's statement, HTML. Render only through sanitize(). */
   content: string;
   keyIdea: string | null;
-  /** Oldest first. */
+  /** The back of the card: each distinct solution with comments where wrong tries went wrong. Never empty. */
+  solutions: Solution[];
+  /** Every submission, oldest first: the full history. */
   submissions: Submission[];
 }
 
@@ -85,6 +118,63 @@ function parseSubmission(raw: unknown): Submission | null {
   };
 }
 
+function parseMark(raw: unknown, lines: number): Mark | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const m = raw as Record<string, unknown>;
+  const line = numOrNull(m.line);
+  const tries = (Array.isArray(m.tries) ? m.tries : [])
+    .filter((t): t is Record<string, unknown> => !!t && typeof t === 'object')
+    .map((t) => ({ n: numOrNull(t.n) ?? 0, status: str(t.status), say: str(t.say) }))
+    .filter((t) => t.say || t.status);
+  if (!tries.length) return null;
+  // A line past the end (shouldn't happen) goes to the top rather than vanishing.
+  return { line: line !== null && line >= 0 && line < lines ? Math.floor(line) : -1, tries };
+}
+
+function parseSolution(raw: unknown): Solution | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const s = raw as Record<string, unknown>;
+  if (typeof s.code !== 'string') return null;
+  const lines = s.code.split('\n').length;
+  const marks = (Array.isArray(s.marks) ? s.marks : []).map((m) => parseMark(m, lines)).filter((m): m is Mark => m !== null);
+  // Merge marks that ended up on the same line, keeping the line order.
+  const byLine = new Map<number, Mark>();
+  for (const m of marks) byLine.set(m.line, { line: m.line, tries: [...(byLine.get(m.line)?.tries ?? []), ...m.tries] });
+  return {
+    id: str(s.id),
+    at: numOrNull(s.at) ?? 0,
+    lang: str(s.lang),
+    runtime: strOrNull(s.runtime),
+    memory: strOrNull(s.memory),
+    label: strOrNull(s.label),
+    attempt: s.attempt === true,
+    code: s.code,
+    marks: [...byLine.values()].sort((a, b) => a.line - b.line),
+  };
+}
+
+/**
+ * A deck built before solutions existed: show the final accepted code (or the last attempt) with every wrong
+ * try's note at the top, so nothing is lost.
+ */
+function fallbackSolutions(submissions: Submission[]): Solution[] {
+  const shown = submissions.findLast(isAccepted) ?? submissions.at(-1)!;
+  const tries = submissions.flatMap((s, i) => (isAccepted(s) ? [] : [{ n: i + 1, status: s.status, say: s.note ?? '' }]));
+  return [
+    {
+      id: shown.id,
+      at: shown.at,
+      lang: shown.lang,
+      runtime: shown.runtime,
+      memory: shown.memory,
+      label: null,
+      attempt: !isAccepted(shown),
+      code: shown.code,
+      marks: tries.length ? [{ line: -1, tries }] : [],
+    },
+  ];
+}
+
 /** Check a deck from the server, dropping anything malformed instead of failing on it. */
 export function parseDeck(raw: unknown): Deck {
   if (!raw || typeof raw !== 'object' || !Array.isArray((raw as Deck).problems)) throw new Error('The deck could not be read.');
@@ -95,8 +185,12 @@ export function parseDeck(raw: unknown): Deck {
     const p = item as Record<string, unknown>;
     const number = numOrNull(p.number);
     if (number === null || typeof p.id !== 'string' || typeof p.title !== 'string') continue;
-    const submissions = (Array.isArray(p.submissions) ? p.submissions : []).map(parseSubmission).filter((s): s is Submission => s !== null);
+    const submissions = (Array.isArray(p.submissions) ? p.submissions : [])
+      .map(parseSubmission)
+      .filter((s): s is Submission => s !== null)
+      .sort((a, b) => a.at - b.at);
     if (!submissions.length) continue;
+    const solutions = (Array.isArray(p.solutions) ? p.solutions : []).map(parseSolution).filter((s): s is Solution => s !== null);
     problems.push({
       id: p.id,
       number,
@@ -107,7 +201,8 @@ export function parseDeck(raw: unknown): Deck {
       tags: Array.isArray(p.tags) ? p.tags.filter((t): t is string => typeof t === 'string') : [],
       content: str(p.content),
       keyIdea: strOrNull(p.keyIdea),
-      submissions: submissions.sort((a, b) => a.at - b.at),
+      solutions: solutions.length ? solutions : fallbackSolutions(submissions),
+      submissions,
     });
   }
   return { version: numOrNull(d.version) ?? 1, name: str(d.name, 'coding'), builtAt: str(d.builtAt), exportedAt: str(d.exportedAt), problems };

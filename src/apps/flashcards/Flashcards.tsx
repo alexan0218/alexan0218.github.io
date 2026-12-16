@@ -3,17 +3,19 @@ import { Icon } from '@/os/icons';
 import type { AppProps } from '@/os/types';
 import { unlockDeck } from './api';
 import {
-  finalAccepted, isAccepted, kindOf, lastSubmittedAt, matches, mistakes, problemUrl, verdictShort,
-  type Deck, type DiffLine, type Difficulty, type Kind, type Problem, type Submission,
+  finalAccepted, isAccepted, kindOf, matches, mistakes, problemUrl, verdictShort,
+  type Deck, type DiffLine, type Difficulty, type Kind, type Mark, type Problem, type Solution, type Submission,
 } from './deck';
 import { sanitize } from './sanitize';
-import { dueLabel, GRADE_LABEL, GRADES, intervalLabel, isDue, nextInterval, type CardState, type Grade } from './schedule';
+import { dueLabel, GRADE_LABEL, GRADES, intervalLabel, isDue, nextInterval, type Grade } from './schedule';
+import { duePool, pickSession, sizeOptions } from './session';
 import { useFlashcards } from './store';
 import './flashcards.css';
 
 type View =
   | { screen: 'home' }
   | { screen: 'coding' }
+  | { screen: 'pick' }
   | { screen: 'card'; ids: string[]; index: number; mode: 'review' | 'browse'; graded: number }
   | { screen: 'done'; graded: number };
 
@@ -24,12 +26,11 @@ function inline(text: string): ReactNode {
   return text.split(/(`[^`]+`)/g).map((part, i) => (part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i}>{part.slice(1, -1)}</code> : <Fragment key={i}>{part}</Fragment>));
 }
 
-/** Cards to review now: due ones first (oldest due first), then never-reviewed ones, most mistakes first. */
-export function reviewQueue(deck: Deck, cards: Record<string, CardState>, includeClean: boolean, now: number): string[] {
-  const pool = deck.problems.filter((p) => (includeClean || kindOf(p) !== 'clean') && isDue(cards[p.id], now));
-  const seen = pool.filter((p) => cards[p.id]).sort((a, b) => cards[a.id].due - cards[b.id].due);
-  const fresh = pool.filter((p) => !cards[p.id]).sort((a, b) => mistakes(b).length - mistakes(a).length || lastSubmittedAt(b) - lastSubmittedAt(a));
-  return [...seen, ...fresh].map((p) => p.id);
+/** Today's candidates under the current settings (see session.ts). */
+function useDuePool(deck: Deck): string[] {
+  const cards = useFlashcards((s) => s.cards);
+  const includeClean = useFlashcards((s) => s.includeClean);
+  return duePool(deck, cards, includeClean, Date.now());
 }
 
 /** Focus a screen's wrapper when it opens, so its keyboard shortcuts work without a click first. */
@@ -69,11 +70,15 @@ export default function Flashcards(_: AppProps) {
           deck={deck}
           onBack={() => setView({ screen: 'home' })}
           onLock={lock}
+          onPick={() => setView({ screen: 'pick' })}
           onStart={(ids, index, mode) => setView({ screen: 'card', ids, index, mode, graded: 0 })}
         />
       )}
+      {view.screen === 'pick' && (
+        <Pick deck={deck} onBack={() => setView({ screen: 'coding' })} onStart={(ids) => setView({ screen: 'card', ids, index: 0, mode: 'review', graded: 0 })} />
+      )}
       {view.screen === 'card' && <CardSession key={view.ids[view.index]} deck={deck} view={view} setView={setView} />}
-      {view.screen === 'done' && <Done graded={view.graded} onBack={() => setView({ screen: 'coding' })} />}
+      {view.screen === 'done' && <Done deck={deck} graded={view.graded} onAgain={() => setView({ screen: 'pick' })} onBack={() => setView({ screen: 'coding' })} />}
     </div>
   );
 }
@@ -114,9 +119,7 @@ function Locked({ onUnlock }: { onUnlock: (d: Deck) => void }) {
 }
 
 function Home({ deck, onOpen, onLock }: { deck: Deck; onOpen: () => void; onLock: () => void }) {
-  const cards = useFlashcards((s) => s.cards);
-  const includeClean = useFlashcards((s) => s.includeClean);
-  const due = reviewQueue(deck, cards, includeClean, Date.now()).length;
+  const due = useDuePool(deck).length;
   const withMistakes = deck.problems.filter((p) => kindOf(p) === 'mistakes').length;
   const ref = useAutoFocus<HTMLDivElement>();
   return (
@@ -165,18 +168,16 @@ function mistakeSummary(p: Problem): string {
 }
 
 function CodingDeck({
-  deck, onBack, onLock, onStart,
-}: { deck: Deck; onBack: () => void; onLock: () => void; onStart: (ids: string[], index: number, mode: 'review' | 'browse') => void }) {
+  deck, onBack, onLock, onPick, onStart,
+}: { deck: Deck; onBack: () => void; onLock: () => void; onPick: () => void; onStart: (ids: string[], index: number, mode: 'review' | 'browse') => void }) {
   const cards = useFlashcards((s) => s.cards);
-  const includeClean = useFlashcards((s) => s.includeClean);
-  const setIncludeClean = useFlashcards((s) => s.setIncludeClean);
   const [query, setQuery] = useState('');
   const [diff, setDiff] = useState<Difficulty | null>(null);
   const [kind, setKind] = useState<KindFilter>('all');
   const search = useRef<HTMLInputElement>(null);
   const ref = useAutoFocus<HTMLDivElement>();
   const now = Date.now();
-  const due = reviewQueue(deck, cards, includeClean, now);
+  const due = useDuePool(deck);
   const list = deck.problems.filter((p) => (!diff || p.difficulty === diff) && (kind === 'all' || kindOf(p) === kind) && matches(p, query));
   const counts = { mistakes: 0, unsolved: 0, clean: 0 } as Record<Kind, number>;
   for (const p of deck.problems) counts[kindOf(p)]++;
@@ -209,13 +210,10 @@ function CodingDeck({
           </p>
         </div>
         <div className="fc-start">
-          <button className="btn primary" disabled={!due.length} onClick={() => onStart(due, 0, 'review')}>
-            {due.length ? `Review ${due.length} due` : 'Nothing due'}
+          <button className="btn primary" disabled={!due.length} onClick={onPick}>
+            {due.length ? 'Start review' : 'Nothing due today'}
           </button>
-          <label className="fc-check">
-            <input type="checkbox" checked={includeClean} onChange={(e) => setIncludeClean(e.target.checked)} />
-            Include first-try solves
-          </label>
+          <span className="fc-start-note">{due.length} due today</span>
         </div>
       </section>
       <div className="fc-filters">
@@ -397,12 +395,69 @@ function Back({ p }: { p: Problem }) {
           <p>{inline(p.keyIdea)}</p>
         </div>
       )}
-      <ol className="fc-timeline">
-        {p.submissions.map((s) => (
-          <Attempt key={s.id} s={s} final={s === final} />
-        ))}
-      </ol>
+      {p.solutions.map((s, i) => (
+        <SolutionView key={s.id} s={s} index={i} total={p.solutions.length} />
+      ))}
+      {p.submissions.length > 1 && (
+        <details className="fc-fold fc-history">
+          <summary>All {p.submissions.length} submissions, with failing tests</summary>
+          <ol className="fc-timeline">
+            {p.submissions.map((s) => (
+              <Attempt key={s.id} s={s} final={s === final} />
+            ))}
+          </ol>
+        </details>
+      )}
     </section>
+  );
+}
+
+function SolutionView({ s, index, total }: { s: Solution; index: number; total: number }) {
+  const title = s.attempt ? 'Last attempt · not accepted' : total > 1 ? `Solution ${index + 1} of ${total}` : 'Accepted solution';
+  return (
+    <div className={`fc-sol${s.attempt ? ' attempt' : ''}`}>
+      <div className="fc-sol-head">
+        <span className="fc-verdict">{s.attempt ? '✗' : 'AC'}</span>
+        <b>{title}</b>
+        {s.label && <span className="fc-sol-label">{s.label}</span>}
+        {(s.runtime || s.memory) && <span className="fc-mut">{[s.runtime, s.memory].filter(Boolean).join(' · ')}</span>}
+        <time>{fmtDate(s.at)}</time>
+      </div>
+      <AnnotatedCode code={s.code} marks={s.marks} lang={s.lang} />
+    </div>
+  );
+}
+
+/** Python-family languages comment with #, the rest LeetCode offers mostly with //. */
+const commentToken = (lang: string) => (/python|ruby|bash|shell|perl|elixir|^r$/i.test(lang) ? '#' : '//');
+/** Width of a line's indentation in characters (tabs as 4). */
+const indentWidth = (line: string) => [...(/^[ \t]*/.exec(line)?.[0] ?? '')].reduce((w, c) => w + (c === '\t' ? 4 : 1), 0);
+
+/** The solution's code with each wrong try's comment above the line it got wrong. */
+function AnnotatedCode({ code, marks, lang }: { code: string; marks: Mark[]; lang: string }) {
+  const lines = code.split('\n');
+  const at = new Map(marks.map((m) => [m.line, m]));
+  const tok = commentToken(lang);
+  const comments = (m: Mark | undefined, indent: number) =>
+    m?.tries.map((t, k) => (
+      <span key={`m${m.line}-${k}`} className="fc-mk" style={{ paddingLeft: `calc(${indent + tok.length + 1}ch + 6px)`, textIndent: `-${tok.length + 1}ch` }}>
+        {tok} <b>✗ Try {t.n} · {verdictShort(t.status)}</b>
+        {t.say ? <>: {inline(t.say)}</> : null}
+      </span>
+    ));
+  return (
+    <pre className="fc-code fc-anno">
+      {comments(at.get(-1), 0)}
+      {lines.map((l, i) => {
+        const m = at.get(i);
+        return (
+          <Fragment key={i}>
+            {comments(m, indentWidth(l))}
+            <span className={m ? 'fc-ln hit' : 'fc-ln'}>{l || ' '}</span>
+          </Fragment>
+        );
+      })}
+    </pre>
   );
 }
 
@@ -468,20 +523,71 @@ function Diff({ lines }: { lines: DiffLine[] }) {
   );
 }
 
-function Done({ graded, onBack }: { graded: number; onBack: () => void }) {
+function Pick({ deck, onBack, onStart }: { deck: Deck; onBack: () => void; onStart: (ids: string[]) => void }) {
+  const includeClean = useFlashcards((s) => s.includeClean);
+  const setIncludeClean = useFlashcards((s) => s.setIncludeClean);
+  const pool = useDuePool(deck);
+  const options = sizeOptions(pool.length);
+  const ref = useAutoFocus<HTMLDivElement>();
+  // A fresh random draw every time a review starts.
+  const start = (size: number) => onStart(pickSession(pool, size));
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') onBack();
+    const o = options[Number(e.key) - 1];
+    if (o?.enabled) start(o.size);
+  };
+
+  return (
+    <div className="fc-pick" ref={ref} tabIndex={-1} onKeyDown={onKeyDown}>
+      <header className="fc-top">
+        <button className="fc-ghost" onClick={onBack}>
+          <Icon name="back" size={18} /> Coding
+        </button>
+      </header>
+      <div className="fc-pick-body">
+        <h2>How many cards?</h2>
+        <p>{pool.length ? `${pool.length} due today. Each review draws a new random set from them.` : 'Nothing is due today. Cards come back on the day they’re due.'}</p>
+        <div className="fc-sizes" role="group" aria-label="Cards in this review">
+          {options.map((o, i) => (
+            <button key={o.size} className="fc-size" disabled={!o.enabled} onClick={() => start(o.size)} aria-label={o.label}>
+              <b>{o.size}</b>
+              <span>{!o.enabled ? `only ${pool.length} due` : o.label.startsWith('All') ? 'all due' : 'cards'}</span>
+              <kbd>{i + 1}</kbd>
+            </button>
+          ))}
+        </div>
+        <label className="fc-check">
+          <input type="checkbox" checked={includeClean} onChange={(e) => setIncludeClean(e.target.checked)} />
+          Include first-try solves
+        </label>
+      </div>
+    </div>
+  );
+}
+
+function Done({ deck, graded, onAgain, onBack }: { deck: Deck; graded: number; onAgain: () => void; onBack: () => void }) {
+  const left = useDuePool(deck).length;
   return (
     <div className="fc-locked">
       <div className="fc-lock">
         <div className="fid">
           <Icon name="code" size={44} weight={1.6} />
         </div>
-        <h2>All caught up</h2>
+        <h2>{left ? 'Round done' : 'All caught up'}</h2>
         <p>
-          You reviewed {graded} {graded === 1 ? 'card' : 'cards'}. They’ll come back when they’re due.
+          You reviewed {graded} {graded === 1 ? 'card' : 'cards'}. {left ? `${left} more ${left === 1 ? 'is' : 'are'} due today.` : 'Nothing else is due today.'}
         </p>
-        <button className="btn primary" onClick={onBack} autoFocus>
-          Back to Coding
-        </button>
+        <div className="fc-done-actions">
+          {left > 0 && (
+            <button className="btn primary" onClick={onAgain} autoFocus>
+              Another round
+            </button>
+          )}
+          <button className={left ? 'btn' : 'btn primary'} onClick={onBack} autoFocus={!left}>
+            Back to Coding
+          </button>
+        </div>
       </div>
     </div>
   );

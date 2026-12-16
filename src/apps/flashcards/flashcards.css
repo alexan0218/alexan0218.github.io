@@ -51,7 +51,7 @@
 }
 .fc-ghost:hover:not(:disabled) { background: var(--s3); color: var(--txt); }
 .fc-ghost:disabled { opacity: 0.35; cursor: default; }
-.fc-top .fc-ghost:last-child { margin-left: auto; }
+.fc-top .fc-ghost:last-child:not(:first-child) { margin-left: auto; }
 
 /* locked + done */
 .fc-locked { flex: 1; display: grid; place-items: center; padding: 24px; overflow-y: auto; }
@@ -95,6 +95,7 @@
 .fc-hero h1 { margin: 0; font-size: 28px; font-weight: 650; letter-spacing: -0.02em; }
 .fc-hero p { margin: 4px 0 0; color: var(--mut); font-size: 13.5px; }
 .fc-start { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.fc-start-note { font-size: 12.5px; color: var(--mut); }
 .fc-check { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--mut); cursor: pointer; }
 .fc-check input { accent-color: var(--accent); }
 .fc-filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 12px; border-bottom: 1px solid var(--hl); }
@@ -124,6 +125,25 @@
 .fc-when { font-size: 12px; color: var(--dim); text-align: right; white-space: nowrap; }
 .fc-when.due { color: var(--accent); font-weight: 600; }
 .fc-empty { color: var(--dim); padding: 24px; text-align: center; }
+
+/* how many cards */
+.fc-pick { flex: 1; display: flex; flex-direction: column; overflow-y: auto; outline: none; }
+.fc-pick-body { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 12px 24px 32px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.fc-pick-body h2 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+.fc-pick-body > p { margin: 0 0 18px; color: var(--mut); }
+.fc-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.fc-size {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 22px 8px 16px;
+  border-radius: 16px; background: var(--s2); border: 1px solid var(--hl); transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+}
+.fc-size b { font: 500 38px/1 var(--mono); letter-spacing: -0.04em; }
+.fc-size span { font-size: 12.5px; color: var(--mut); }
+.fc-size kbd { position: absolute; top: 8px; right: 8px; }
+.fc-size:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.fc-size:hover:not(:disabled) b { color: var(--accent); }
+.fc-size:active:not(:disabled) { transform: scale(0.98); }
+.fc-size:disabled { opacity: 0.4; cursor: default; }
+.fc-done-actions { display: grid; gap: 10px; }
 
 /* card */
 .fc-card-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -199,6 +219,25 @@
 .fc-diff-code .del { background: rgba(235, 87, 87, 0.16); color: #ffd0d0; }
 .fc-diff-code .gap { color: var(--dim); }
 
+/* solutions, with each wrong try's comment above the line it got wrong */
+.fc-sol { display: grid; gap: 8px; }
+.fc-sol-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13.5px; }
+.fc-sol-head time { margin-left: auto; font-size: 12px; color: var(--dim); }
+.fc-sol-head .fc-mut { font-size: 12.5px; }
+.fc-sol:not(.attempt) .fc-verdict { color: #b8f0d2; background: rgba(76, 183, 130, 0.18); }
+.fc-sol-label {
+  font-size: 12.5px; padding: 3px 9px; border-radius: 999px; color: var(--txt);
+  background: var(--s2); border: 1px solid var(--hl2);
+}
+.fc-anno { max-height: none; margin-top: 0; }
+.fc-anno > span { display: block; padding: 0 6px; margin: 0 -6px; }
+.fc-anno .fc-ln.hit { background: rgba(235, 87, 87, 0.1); box-shadow: inset 2px 0 0 rgba(235, 87, 87, 0.65); }
+.fc-anno .fc-mk { white-space: pre-wrap; word-break: break-word; color: #ffb3a7; background: rgba(235, 87, 87, 0.05); }
+.fc-anno .fc-mk:first-child { border-radius: 4px 4px 0 0; }
+.fc-anno .fc-mk b { font-weight: 600; color: #ffc9c9; }
+.fc-anno .fc-mk code { font: inherit; padding: 0 3px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); color: #ffd9d3; }
+.fc-history[open] > summary { margin-bottom: 10px; }
+
 /* grade bar */
 .fc-grade {
   display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--hl);
@@ -234,4 +273,7 @@
   .fc-g { flex: 1; padding: 7px 10px; }
   .fc-g kbd { display: none; }
   .fc-progress { width: 64px; }
+  .fc-pick-body { padding: 8px 16px 24px; justify-content: flex-start; }
+  .fc-size { padding: 18px 6px 12px; }
+  .fc-size kbd { display: none; }
 }
