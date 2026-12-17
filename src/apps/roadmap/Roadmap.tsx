@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useLiveAccountName } from '@/os/account/store';
 import { useWindows } from '@/os/store/windows';
 import type { AppProps } from '@/os/types';
 import {
@@ -119,6 +120,7 @@ function Backup() {
 }
 
 export default function Roadmap({ windowId, args }: AppProps) {
+  const account = useLiveAccountName();
   const setArgs = useWindows((s) => s.setArgs);
   const doneList = useRoadmap((s) => s.done);
   const lists = useRoadmap((s) => s.lists);
@@ -215,7 +217,7 @@ export default function Roadmap({ windowId, args }: AppProps) {
             ))}
           </div>
           <div className="rm-store">
-            <span>进度只保存在这个浏览器里</span>
+            <span>{account ? `进度已保存到账号 ${account}` : '进度只保存在这个浏览器里。左上角登录后会保存到账号'}</span>
             <button className="rm-link" aria-expanded={backup} onClick={() => setBackup(!backup)}>
               备份 / 导入
             </button>

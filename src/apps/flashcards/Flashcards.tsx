@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useLiveAccountName } from '@/os/account/store';
 import { Icon } from '@/os/icons';
 import type { AppProps } from '@/os/types';
 import { unlockDeck } from './api';
@@ -122,6 +123,7 @@ function Home({ deck, onOpen, onLock }: { deck: Deck; onOpen: () => void; onLock
   const due = useDuePool(deck).length;
   const withMistakes = deck.problems.filter((p) => kindOf(p) === 'mistakes').length;
   const ref = useAutoFocus<HTMLDivElement>();
+  const account = useLiveAccountName();
   return (
     <div className="fc-home" ref={ref} tabIndex={-1}>
       <header className="fc-top">
@@ -151,7 +153,7 @@ function Home({ deck, onOpen, onLock }: { deck: Deck; onOpen: () => void; onLock
         </button>
       </div>
       <p className="fc-foot">
-        From your LeetCode history, exported {deck.exportedAt ? fmtDate(Date.parse(deck.exportedAt)) : 'recently'}. Review progress stays in this browser.
+        From your LeetCode history, exported {deck.exportedAt ? fmtDate(Date.parse(deck.exportedAt)) : 'recently'}. {account ? `Review progress is saved to your account (${account}).` : 'Review progress stays in this browser; log in (top left) to save it to an account.'}
       </p>
     </div>
   );

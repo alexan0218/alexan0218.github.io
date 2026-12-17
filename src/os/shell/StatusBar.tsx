@@ -1,4 +1,5 @@
 import { Icon } from '../icons';
+import { AccountMenu } from './AccountMenu';
 import { isAdmin, useSystem } from '../store/system';
 import { fmtDate, fmtTime, useNow } from '../useNow';
 
@@ -10,6 +11,7 @@ export function StatusBar({ onDone, onAddWidget }: { onDone: () => void; onAddWi
   return (
     <header className="statusbar" role="banner">
       <div>
+        <AccountMenu />
         <span>{fmtTime(now)}</span>
         <span className="date">{fmtDate(now)}</span>
       </div>

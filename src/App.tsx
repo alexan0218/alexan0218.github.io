@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
+import { sync, watchExpiry } from './os/account';
 import { apps } from './os/registry';
 import { Notice } from './os/shell/Notice';
 import { Springboard } from './os/shell/Springboard';
@@ -39,6 +40,16 @@ export function App() {
   }, []);
 
   useEffect(() => syncUrl(top?.appId, top?.args), [top?.appId, top?.args]);
+
+  // Logged in: keep Roadmap and Flashcards progress in step with the account.
+  useEffect(() => {
+    const stopSync = sync.start();
+    const stopExpiry = watchExpiry();
+    return () => {
+      stopSync();
+      stopExpiry();
+    };
+  }, []);
   useMemoryManager(phone);
 
   const stopEditing = () => useSystem.getState().set({ editing: false });

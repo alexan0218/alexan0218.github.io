@@ -10,6 +10,8 @@ import { GRADES, review, type CardState, type Grade } from './schedule';
  *   {"state":{"cards":{"lc-269":{"interval":3,"due":…,"last":…,"reviews":2,"lapses":1,"grade":"gotit"}},
  *    "includeClean":false},"version":1}
  * (The cards themselves are never stored: they come from the server, unlocked by passkey, and stay in memory.)
+ * When logged in, a copy is also kept in the account (src/os/account, merged by ./sync.ts); this browser copy
+ * is still the working copy and must always load.
  *
  * - Never rename STORAGE_KEY, `cards`, or a card id. Card ids ("lc-<problem number>") are permanent.
  * - Change the saved shape only by adding fields, each optional with a default.

@@ -8,7 +8,9 @@ import type { ListKey } from './model';
  *
  * Each visitor's progress lives only in their own browser's localStorage, under STORAGE_KEY, as
  *   {"state":{"done":[1,15,1099],"lists":["N"],"hideDone":false},"version":1}
- * There is no server copy, so a change that can't read this shape erases everyone's progress.
+ * A visitor who is logged in also has a copy in their account (src/os/account, merged by ./sync.ts), but
+ * this browser copy is still the working copy and the only one for everyone else: a change that can't read
+ * this shape erases their progress.
  *
  * - Never rename STORAGE_KEY or `done`. A number in `done` is a LeetCode problem number, forever.
  * - Change the saved shape only by adding fields, each optional with a default.
